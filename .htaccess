@@ -1,0 +1,17 @@
+# ============================================================
+#  .htaccess  —  Apache 2.4
+#  Si fas servir nginx, aplica unes regles equivalents: no s'ha de
+#  poder descarregar res de config/, sql/ ni els fitxers .md.
+# ============================================================
+
+Options -Indexes
+
+<FilesMatch "\.(sql|md|log)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "same-origin"
+</IfModule>

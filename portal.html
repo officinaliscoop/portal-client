@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<title>Portal client</title>
+<style>
+:root {
+  --bg:        #0f1117;
+  --surface:   #181c27;
+  --surface2:  #1e2333;
+  --border:    #262c3d;
+  --border2:   #20263550;
+  --txt:       #e8ecf4;
+  --txt2:      #9aa5be;
+  --txt3:      #5a6482;
+  --accent:    #4f8ef7;
+  --accent-dim:#1a2d4d;
+  --green:     #22c55e;
+  --amber:     #f59e0b;
+  --red:       #ef4444;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] {
+  --bg:        #f4f6fb;
+  --surface:   #ffffff;
+  --surface2:  #eef1f8;
+  --border:    #d6dbe8;
+  --border2:   #dde2ee;
+  --txt:       #1a2030;
+  --txt2:      #4a5468;
+  --txt3:      #8a93a8;
+  --accent:    #2563eb;
+  --accent-dim:#dbe6fd;
+  --green:     #16a34a;
+  --amber:     #d97706;
+  --red:       #dc2626;
+}
+:root[data-theme="light"] #login-screen {
+  background:radial-gradient(ellipse at 30% 50%, #dbe6fd 0%, var(--bg) 60%);
+}
+/* Botó tema */
+.theme-toggle {
+  background:transparent; border:1px solid var(--border); border-radius:6px;
+  color:var(--txt2); font-size:14px; padding:5px 9px; cursor:pointer; font-family:inherit;
+  line-height:1;
+}
+.theme-toggle:hover { border-color:var(--accent); color:var(--accent); }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; background:var(--bg); color:var(--txt); font-family:var(--font); font-size:14px; -webkit-text-size-adjust:100%; }
+
+/* ══ LOGIN ══ */
+#login-screen {
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+  background:radial-gradient(ellipse at 30% 50%, #1a2d4d 0%, var(--bg) 60%);
+}
+.login-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:16px;
+  padding:34px 30px; width:360px; max-width:94vw;
+}
+.login-brand { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+.login-brand-ico {
+  width:40px; height:40px; border-radius:10px; background:var(--accent);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; color:#fff;
+}
+.login-brand-name { font-size:16px; font-weight:600; }
+.login-brand-sub  { font-size:11px; color:var(--txt3); margin-top:1px; }
+.login-field { margin-bottom:14px; }
+.login-field label { display:block; font-size:11px; color:var(--txt3); text-transform:uppercase;
+                     letter-spacing:.04em; margin-bottom:6px; }
+.login-field input { width:100%; background:var(--bg); border:1px solid var(--border2);
+                     border-radius:8px; padding:10px 12px; font-size:14px; color:var(--txt);
+                     font-family:inherit; }
+.login-field input:focus { outline:none; border-color:var(--accent); }
+.btn-login { width:100%; padding:11px; background:var(--accent); border:none; border-radius:8px;
+             color:#fff; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; margin-top:4px; }
+.btn-login:disabled { opacity:.6; cursor:default; }
+.login-err { font-size:12px; color:var(--red); text-align:center; min-height:18px; margin-top:10px; }
+
+/* ══ APP ══ */
+#app-screen { display:none; min-height:100vh; flex-direction:column; }
+.portal-nav {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:11px 18px; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:50;
+}
+.nav-brand { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; }
+.nav-brand-ico { width:28px; height:28px; border-radius:7px; background:var(--accent);
+                 display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:13px; }
+.nav-right { display:flex; align-items:center; gap:12px; }
+.nav-user  { font-size:12px; color:var(--txt3); }
+.btn-logout { background:transparent; border:1px solid var(--border); border-radius:6px;
+              color:var(--txt3); font-size:11px; padding:5px 10px; cursor:pointer; font-family:inherit; }
+.btn-logout:hover { border-color:var(--txt3); color:var(--txt); }
+
+.admin-banner {
+  background:linear-gradient(90deg, var(--accent-dim), transparent);
+  border-bottom:1px solid var(--accent);
+  padding:8px 18px; font-size:12px; color:var(--accent); display:none;
+  align-items:center; gap:8px;
+}
+.admin-banner.show { display:flex; }
+.admin-banner b { color:#fff; }
+
+.portal-body { max-width:860px; width:100%; margin:0 auto; padding:24px 18px 60px; flex:1; }
+.welcome-hd { margin-bottom:20px; }
+.welcome-nom { font-size:22px; font-weight:600; }
+.welcome-sub { font-size:13px; color:var(--txt3); margin-top:4px; }
+
+/* ══ ENLLAÇOS (botons) ══ */
+.links-bloc { margin-bottom:28px; }
+.links-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.links-hd-ttl { font-size:10px; font-weight:600; color:var(--txt3); text-transform:uppercase; letter-spacing:.06em; }
+.links-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:8px; }
+.link-btn {
+  display:flex; align-items:center; gap:11px; text-decoration:none;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  padding:13px 15px; color:var(--txt); transition:border-color .15s, background .15s; position:relative;
+}
+.link-btn:hover { border-color:var(--accent); background:var(--surface2); }
+.link-ico { width:34px; height:34px; border-radius:8px; flex-shrink:0; display:flex;
+            align-items:center; justify-content:center; font-size:17px; }
+.link-ico.web    { background:rgba(79,142,247,.14); }
+.link-ico.arxius { background:rgba(34,197,94,.14); }
+.link-ico.mapa   { background:rgba(245,158,11,.14); }
+.link-ico.iot    { background:rgba(168,85,247,.14); }
+.link-body { flex:1; min-width:0; }
+.link-nom  { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.link-tipus{ font-size:10px; color:var(--txt3); margin-top:1px; }
+.link-del {
+  position:absolute; top:-7px; right:-7px; width:20px; height:20px; border-radius:50%;
+  background:var(--red); color:#fff; border:2px solid var(--bg); font-size:11px; cursor:pointer;
+  display:none; align-items:center; justify-content:center; line-height:1;
+}
+.editing .link-del { display:flex; }
+.link-add {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  border:1px dashed var(--border); border-radius:10px; padding:13px;
+  color:var(--txt3); font-size:12px; cursor:pointer; background:transparent;
+}
+.link-add:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ══ ACTA / TASQUES ══ */
+.acta-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.acta-hd-ttl { font-size:10px; font-weight:600; color:var(--txt3); text-transform:uppercase; letter-spacing:.06em; }
+
+/* ══ CHIPS DE FILTRE ══ */
+.filtre-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.filtre-chip {
+  display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;
+  font-size:11px; padding:4px 9px; border-radius:14px;
+  border:1px solid var(--border); background:var(--bg); color:var(--txt3);
+  transition:.15s;
+}
+.filtre-chip:hover { border-color:var(--txt3); }
+.filtre-chip.on { background:var(--surface2); border-color:var(--accent); color:var(--txt); }
+.filtre-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.filtre-dot.roig { background:var(--red); }
+.filtre-dot.ambar { background:var(--amber); }
+.filtre-dot.verd { background:var(--green); }
+.filtre-dot.done { background:var(--txt3); }
+.filtre-chip:not(.on) .filtre-dot { opacity:.4; }
+.filtre-n { font-family:var(--mono); font-size:10px; opacity:.7; }
+
+.tema {
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  margin-bottom:12px; overflow:hidden; border-left:4px solid var(--txt3);
+}
+.tema.verd  { border-left-color:var(--green); }
+.tema.ambar { border-left-color:var(--amber); }
+.tema.roig  { border-left-color:var(--red); }
+.tema.done  { border-left-color:var(--txt3); opacity:.7; }
+.tema.done .tema-titol { color:var(--txt3); }
+.tema-head { display:flex; align-items:center; gap:11px; padding:14px 16px; cursor:pointer; }
+.tema-sem {
+  width:26px; height:26px; border-radius:50%; flex-shrink:0; border:2px solid transparent;
+  display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer;
+}
+.tema-sem.verd  { background:rgba(34,197,94,.18);  }
+.tema-sem.ambar { background:rgba(245,158,11,.18); }
+.tema-sem.roig  { background:rgba(239,68,68,.18);  }
+.tema-sem.done  { background:var(--surface2); cursor:default; filter:grayscale(1); opacity:.6; }
+
+/* ══ PEU DEL TEMA (Finalitzar) ══ */
+.tema-foot { display:flex; justify-content:flex-end; margin-top:12px; }
+.tema-finbtn {
+  font-size:12px; padding:7px 14px; border-radius:7px; cursor:pointer; font-family:inherit;
+  border:1px solid var(--green); background:transparent; color:var(--green); transition:.15s;
+}
+.tema-finbtn:hover { background:var(--green); color:#fff; }
+.tema-finbtn.reobrir { border-color:var(--border); color:var(--txt2); }
+.tema-finbtn.reobrir:hover { border-color:var(--txt2); background:var(--surface2); color:var(--txt); }
+.tema-titol { flex:1; font-size:15px; font-weight:600; min-width:0; cursor:pointer; user-select:none;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tema-titol.empty { color:var(--txt3); font-weight:400; font-style:italic; }
+.tema-pencil { font-size:12px; color:var(--txt3); cursor:pointer; flex-shrink:0; opacity:.55; transition:opacity .15s; }
+.tema-head:hover .tema-pencil { opacity:.85; }
+.tema-pencil:hover { opacity:1 !important; color:var(--accent); }
+
+/* ══ CHIP DE RESPONSABLE (a la dreta del títol, abans del llapis) ══ */
+.resp-chip {
+  display:inline-flex; align-items:center; gap:5px; flex-shrink:0;
+  padding:3px 9px; border-radius:20px; font-size:10px; font-weight:500;
+  border:1px solid var(--border2); background:var(--surface2); color:var(--txt3);
+  cursor:default; user-select:none; white-space:nowrap; transition:all .15s;
+}
+.resp-chip .resp-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.resp-chip.assignable { cursor:pointer; }
+.resp-chip.assignable:hover { border-color:var(--txt3); }
+.resp-chip.cap { font-style:italic; }
+
+/* Popover selector de responsable (admin) */
+.resp-pop {
+  position:absolute; z-index:120; min-width:150px;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.4); padding:6px; display:flex; flex-direction:column; gap:3px;
+}
+.resp-pop-item {
+  display:flex; align-items:center; gap:8px; padding:6px 9px; border-radius:7px;
+  font-size:12px; color:var(--txt); cursor:pointer; transition:background .12s;
+}
+.resp-pop-item:hover { background:var(--surface2); }
+.resp-pop-item .resp-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.resp-pop-item.sel { background:var(--accent-dim); }
+
+/* Desplegable de filtre per responsable */
+.resp-filter-wrap { display:flex; justify-content:flex-end; margin-top:8px; margin-bottom:16px; position:relative; }
+.resp-filter-btn {
+  display:inline-flex; align-items:center; gap:7px; cursor:pointer; user-select:none;
+  font-size:11px; padding:5px 11px; border-radius:14px;
+  border:1px solid var(--border); background:var(--bg); color:var(--txt2);
+  transition:.15s; font-family:inherit;
+}
+.resp-filter-btn:hover { border-color:var(--txt3); }
+.resp-filter-btn.actiu { border-color:var(--accent); color:var(--txt); }
+.resp-filter-btn .rf-dots { display:inline-flex; gap:3px; }
+.resp-filter-btn .rf-dots i { width:8px; height:8px; border-radius:50%; display:inline-block; }
+.resp-filter-btn .rf-caret { font-size:9px; opacity:.7; transition:transform .2s; }
+.resp-filter-btn.open .rf-caret { transform:rotate(180deg); }
+.resp-filter-pop {
+  position:absolute; top:calc(100% + 6px); right:0; z-index:120; min-width:190px;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.4); padding:6px; display:flex; flex-direction:column; gap:2px;
+}
+.resp-filter-item {
+  display:flex; align-items:center; gap:9px; padding:7px 9px; border-radius:7px;
+  font-size:12px; color:var(--txt); cursor:pointer; transition:background .12s;
+}
+.resp-filter-item:hover { background:var(--surface2); }
+.resp-filter-item .rfi-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.resp-filter-item .rfi-check { margin-left:auto; font-size:11px; color:var(--accent); opacity:0; }
+.resp-filter-item.on .rfi-check { opacity:1; }
+.resp-filter-item.on { font-weight:600; }
+.resp-filter-item .rfi-n { font-family:var(--mono); font-size:10px; color:var(--txt3); }
+.resp-filter-sep { height:1px; background:var(--border); margin:3px 2px; }
+.resp-filter-all {
+  font-size:10px; color:var(--accent); cursor:pointer; padding:5px 9px; text-align:center;
+  border-radius:6px; transition:background .12s;
+}
+.resp-filter-all:hover { background:var(--surface2); }
+.tema-titol-edit {
+  flex:1; font-size:15px; font-weight:600; min-width:0; color:var(--txt);
+  outline:none; border-radius:5px; padding:2px 5px; margin:-2px 0;
+}
+.tema-titol-edit:focus { background:var(--bg); box-shadow:inset 0 0 0 1px var(--accent); }
+.tema-titol-edit:empty:before { content:attr(data-ph); color:var(--txt3); font-weight:400; font-style:italic; }
+.tema-chevron { font-size:13px; color:var(--txt3); transition:transform .2s; flex-shrink:0; }
+.tema-chevron.open { transform:rotate(180deg); }
+
+/* Nom del responsable dins el cos del tema: amagat en escriptori,
+   visible només en mòbil (vegeu @media). */
+.tema-resp-body {
+  display:none; align-items:center; gap:7px; font-size:12px; color:var(--txt2);
+  margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border2);
+}
+.tema-resp-body .resp-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.tema-resp-body-lbl { color:var(--txt3); }
+.tema-body { display:none; padding:0 16px 16px; }
+.tema-body.open { display:block; }
+
+/* ══ DESCRIPCIÓ (sota el títol) ══ */
+.tema-desc {
+  font-size:13px; color:var(--txt2); line-height:1.5; margin-bottom:12px;
+  cursor:text; border-radius:6px; padding:4px 6px; margin-left:-6px;
+}
+.tema-desc:hover { background:var(--surface2); }
+.tema-desc.empty { color:var(--txt3); font-style:italic; }
+.tema-desc-edit {
+  font-size:13px; color:var(--txt); line-height:1.5; margin-bottom:12px;
+  outline:none; border-radius:6px; padding:4px 6px; margin-left:-6px;
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+.tema-desc-edit:empty:before { content:attr(data-ph); color:var(--txt3); font-style:italic; }
+
+
+.rich {
+  background:var(--bg); border:1px solid var(--border2); border-radius:8px;
+  padding:13px 15px; font-size:16px; line-height:1.7; color:var(--txt); min-height:44px;
+}
+.rich ul, .rich ol { padding-left:24px; margin:5px 0; }
+.rich li { margin:3px 0; }
+.rich[contenteditable="true"] { outline:none; border-color:var(--accent); color:var(--txt); cursor:text; }
+.rich:empty:before { content:attr(data-ph); color:var(--txt3); font-style:italic; }
+
+.rich-toolbar { display:none; gap:4px; margin-bottom:8px; flex-wrap:wrap; }
+.rich-toolbar.show { display:flex; }
+.tb-btn {
+  background:var(--surface2); border:1px solid var(--border); border-radius:6px;
+  color:var(--txt2); font-size:13px; padding:6px 10px; cursor:pointer; font-family:inherit; min-width:32px;
+}
+.tb-btn:hover { border-color:var(--accent); color:var(--txt); }
+.tb-btn.col { font-weight:800; font-size:15px; }
+.tb-btn.col:hover { border-color:currentColor; }
+.tb-sep { width:1px; background:var(--border); margin:2px 0; }
+
+.tema-acts { display:flex; gap:8px; margin-top:10px; }
+.tema-acts.hidden { display:none; }
+.tema-actbtn {
+  font-size:11px; padding:6px 12px; border-radius:6px; cursor:pointer; font-family:inherit;
+  border:1px solid var(--border); background:var(--surface2); color:var(--txt2);
+}
+.tema-actbtn.save { background:var(--accent); border-color:var(--accent); color:#fff; }
+.tema-actbtn.del  { color:var(--red); border-color:var(--red); }
+
+.tema-add {
+  width:100%; display:flex; align-items:center; justify-content:center; gap:7px;
+  border:1px dashed var(--border); border-radius:12px; padding:15px;
+  color:var(--txt3); font-size:13px; cursor:pointer; background:transparent; font-family:inherit;
+}
+.tema-add:hover { border-color:var(--accent); color:var(--accent); }
+
+.acta-empty { text-align:center; padding:48px 20px; color:var(--txt3); }
+.acta-empty-ico { font-size:38px; opacity:.3; margin-bottom:10px; }
+
+/* ══ SELECCIÓ PER RECTANGLE (marquee) ══ */
+#acta-section { position:relative; }
+.marquee {
+  position:fixed; z-index:300; pointer-events:none;
+  border:1px solid var(--accent); background:rgba(79,142,247,.12);
+  border-radius:4px;
+}
+.tema.marquee-hit { box-shadow:inset 0 0 0 1px var(--accent); }
+/* Mentre s'arrossega el rectangle, evita seleccionar text */
+#acta-section.marquee-active { user-select:none; }
+body.marquee-dragging { user-select:none; cursor:crosshair; }
+
+/* El color del text va incrustat inline (per autor que escriu),
+   no al contenidor. El cos té color neutre per defecte. */
+.rich { color:var(--txt2); }
+
+/* Drag & drop de temes */
+.tema.dragging { opacity:.45; }
+.tema.drag-over { border-top:2px solid var(--accent); }
+.tema-drag {
+  cursor:grab; color:var(--txt3); font-size:15px; flex-shrink:0;
+  padding:0 2px; touch-action:none; user-select:none;
+}
+.tema-drag:active { cursor:grabbing; }
+.tema.dragging-group { opacity:.45; }
+.tema.sel { box-shadow:inset 0 0 0 1px var(--accent); }
+
+/* Barra de selecció múltiple */
+.sel-bar {
+  display:flex; align-items:center; gap:12px; padding:8px 14px; margin-bottom:12px;
+  background:var(--accent-dim); border:1px solid var(--accent); border-radius:10px;
+  font-size:12px; color:var(--txt);
+}
+.sel-bar b { font-family:var(--mono); }
+.sel-bar .sel-hint { color:var(--txt2); font-size:11px; }
+.sel-bar .sel-clear {
+  margin-left:auto; cursor:pointer; color:var(--accent); font-size:11px;
+  padding:3px 9px; border-radius:6px; border:1px solid var(--accent); background:transparent;
+}
+.sel-bar .sel-clear:hover { background:var(--surface); }
+
+/* ══ BOSSA D'HORES ══ */
+.bossa-bloc {
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  padding:16px 18px; margin-bottom:28px;
+}
+.bossa-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.bossa-hd-ttl { font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.bossa-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.bossa-cell { background:var(--bg); border:1px solid var(--border2); border-radius:9px; padding:13px 14px; text-align:center; }
+.bossa-cell-lbl { font-size:10px; color:var(--txt3); text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px; }
+.bossa-cell-val { font-size:22px; font-weight:700; font-family:var(--mono); }
+.bossa-cell-val.pos { color:var(--green); }
+.bossa-cell-val.neg { color:var(--red); }
+.bossa-cell-sub { font-size:10px; color:var(--txt3); margin-top:3px; }
+
+/* ══ Taula de balanç per mes ══ */
+.bossa-mesos { margin-top:16px; }
+.bossa-mesos-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.bossa-mesos-ttl { font-size:10px; color:var(--txt3); text-transform:uppercase; letter-spacing:.04em; }
+.year-sel { display:flex; align-items:center; gap:6px; }
+.year-btn { background:none; border:1px solid var(--border); color:var(--txt2);
+  width:22px; height:22px; border-radius:4px; cursor:pointer; font-size:13px;
+  display:flex; align-items:center; justify-content:center; transition:all .12s; }
+.year-btn:hover:not(:disabled) { color:var(--txt); border-color:var(--txt3); }
+.year-btn:disabled { opacity:.3; cursor:default; }
+.year-lbl { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--txt); min-width:42px; text-align:center; }
+.bm-table { width:100%; border-collapse:collapse; font-size:12px; }
+.bm-table th { font-size:9px; text-transform:uppercase; letter-spacing:.03em; color:var(--txt3);
+  font-weight:600; text-align:right; padding:5px 8px; border-bottom:1px solid var(--border); }
+.bm-table th:first-child { text-align:left; }
+.bm-table td { padding:6px 8px; border-bottom:1px solid var(--border2); }
+.bm-table tbody tr:last-child td { border-bottom:none; }
+.bm-mes { color:var(--txt2); white-space:nowrap; }
+.bm-num { text-align:right; font-family:var(--mono); color:var(--txt2); white-space:nowrap; }
+.bm-num.pos { color:var(--green); }
+.bm-num.neg { color:var(--red); }
+.bm-ini .bm-mes { font-style:italic; color:var(--txt3); }
+.bm-ini td { border-bottom:1px dashed var(--border); }
+.bm-buit { text-align:center; color:var(--txt3); font-style:italic; padding:12px 8px !important; }
+/* Files desplegables */
+.bm-row.expand { cursor:pointer; }
+.bm-row.expand:hover td { background:var(--card2,rgba(255,255,255,.02)); }
+.bm-row.obert td { background:var(--card2,rgba(255,255,255,.03)); }
+.bm-chev { display:inline-block; font-size:9px; color:var(--txt3); margin-right:6px; transition:transform .15s; }
+.bm-chev.open { transform:rotate(90deg); }
+.bm-chev-sp { display:inline-block; width:9px; margin-right:6px; }
+.bm-detall td { padding:0 !important; border-bottom:1px solid var(--border2); }
+.bm-fx-list { padding:4px 8px 8px 23px; }
+.bm-fx, .inf-fx { display:grid; grid-template-columns:42px 50px 1fr auto; gap:8px; align-items:baseline;
+  font-size:11px; padding:3px 0; border-bottom:1px solid var(--border2); }
+.bm-fx:last-child, .inf-fx:last-child { border-bottom:none; }
+.bm-fx-data { font-family:var(--mono); color:var(--txt3); }
+.bm-fx-h { font-family:var(--mono); color:var(--txt2); text-align:right; }
+.bm-fx-com { color:var(--txt2); word-break:break-word; min-width:0; }
+.bm-fx-proj, .inf-proj { display:block; font-size:10px; font-weight:600; color:var(--accent);
+  letter-spacing:.01em; margin-bottom:1px; }
+.bm-fx-txt { display:block; }
+.bm-fx-pers { color:var(--txt3); font-style:italic; white-space:nowrap; }
+.bm-fx-acc { margin-top:10px; text-align:right; }
+
+/* ══ Modal informe per mes (admin) ══ */
+.modal-informe { max-width:680px; width:100%; max-height:88vh; overflow-y:auto; }
+.inf-head { margin-bottom:14px; }
+.inf-ttl { font-size:16px; font-weight:700; color:var(--txt); }
+.inf-sub { font-size:11px; color:var(--txt3); margin-top:2px; }
+.inf-totals { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
+.inf-tot { background:var(--card2,rgba(255,255,255,.03)); border:1px solid var(--border2);
+  border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:3px; }
+.inf-tot-lbl { font-size:9px; text-transform:uppercase; letter-spacing:.03em; color:var(--txt3); }
+.inf-tot-val { font-family:var(--mono); font-size:15px; font-weight:600; color:var(--txt); }
+.inf-tot-val.pos { color:var(--green); }
+.inf-tot-val.neg { color:var(--red); }
+.inf-sec-ttl { font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--txt3);
+  margin:18px 0 8px; }
+
+/* Taules del informe — amb quadrícula pròpia */
+.inf-table { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:6px;
+  border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+.inf-table th { font-size:9px; text-transform:uppercase; letter-spacing:.03em; color:var(--txt3);
+  font-weight:600; text-align:right; padding:7px 10px; background:var(--card2,rgba(255,255,255,.04));
+  border-bottom:1px solid var(--border); }
+.inf-table th:first-child { text-align:left; }
+.inf-table td { padding:6px 10px; border-bottom:1px solid var(--border2); }
+.inf-table tbody tr:last-child td { border-bottom:none; }
+.inf-table .inf-hl td { background:rgba(79,142,247,.10); }
+.inf-table .inf-foot td { border-top:2px solid var(--border); font-weight:600; background:var(--card2,rgba(255,255,255,.04)); }
+.inf-com { color:var(--txt2); word-break:break-word; }
+.inf-table th.l { text-align:left; }
+.inf-pers { color:var(--txt3); font-style:italic; white-space:nowrap; }
+
+/* ══ Impressió elegant ══ */
+@media print {
+  @page { margin:16mm 14mm; }
+  body * { visibility:hidden; }
+  #informe-modal, #informe-modal * { visibility:visible; }
+  #informe-modal { position:absolute; inset:0; background:#fff; display:block; padding:0; }
+  .modal-informe { box-shadow:none; max-height:none; overflow:visible; max-width:none;
+    width:100%; background:#fff; border:none; padding:0; }
+  .no-print { display:none !important; }
+  /* Colors foscos sobre blanc */
+  .inf-ttl { color:#111; }
+  .inf-sub, .inf-sec-ttl, .inf-tot-lbl, .inf-pers { color:#555; }
+  .inf-proj { color:#1d4ed8; }
+  .inf-tot { background:#f5f5f5; border:1px solid #ccc; }
+  .inf-tot-val, .inf-com, .inf-table td, .bm-mes, .bm-num { color:#111; }
+  .inf-tot-val.pos, .bm-num.pos { color:#0a7d2c; }
+  .inf-tot-val.neg, .bm-num.neg { color:#c0271a; }
+  /* Quadrícula visible */
+  .inf-table { border:1px solid #999; }
+  .inf-table th { background:#eee; color:#333; border-bottom:1px solid #999; border-right:1px solid #ddd; }
+  .inf-table td { border-bottom:1px solid #ddd; border-right:1px solid #eee; }
+  .inf-table th:last-child, .inf-table td:last-child { border-right:none; }
+  .inf-table .inf-hl td { background:#eaf1fd; }
+  .inf-table .inf-foot td { background:#eee; border-top:2px solid #999; }
+  .inf-sec-ttl { border-bottom:1px solid #999; padding-bottom:4px; }
+}
+.bossa-foot { font-size:11px; color:var(--txt3); margin-top:12px; line-height:1.5; }
+.bossa-cfg-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+#bossa-modal .modal { width:460px; max-height:90vh; overflow-y:auto; }
+/* Selector desplegable de projectes (bossa) */
+.pdd-trig { width:100%; display:flex; align-items:center; gap:8px; background:var(--bg);
+  border:1px solid var(--border2); border-radius:7px; padding:9px 11px; font-size:13px;
+  color:var(--txt); font-family:inherit; cursor:pointer; text-align:left; }
+.pdd-trig:hover, .pdd.open .pdd-trig { border-color:var(--accent); }
+.pdd-trig-lbl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pdd-trig-lbl.buit { color:var(--txt3); }
+.pdd-chev { font-size:10px; color:var(--txt3); transition:transform .15s; }
+.pdd.open .pdd-chev { transform:rotate(180deg); }
+.pdd-panel { display:none; margin-top:6px; border:1px solid var(--border2); border-radius:8px;
+  background:var(--bg); overflow:hidden; }
+.pdd.open .pdd-panel { display:block; }
+.pdd-tools { padding:8px; border-bottom:1px solid var(--border2); display:flex; flex-direction:column; gap:7px; }
+.modal-field .pdd-tools input { padding:6px 9px; font-size:12px; background:var(--surface); }
+.pdd-filts { display:flex; gap:5px; flex-wrap:wrap; }
+.pdd-f { font-size:10.5px; padding:3px 9px; border-radius:12px; cursor:pointer; user-select:none;
+  border:1px solid var(--border2); color:var(--txt3); display:inline-flex; align-items:center; gap:5px; }
+.pdd-f.on { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+.pdd-f .pdd-dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
+.pdd-list { max-height:230px; overflow-y:auto; }
+.pdd-it { display:flex; align-items:center; gap:8px; padding:6px 10px; font-size:12px;
+  cursor:pointer; border-bottom:1px solid var(--border2); user-select:none; }
+.pdd-it:last-child { border-bottom:none; }
+.pdd-it:hover { background:var(--surface2); }
+.pdd-box { width:14px; height:14px; border-radius:3px; border:1px solid var(--border2); flex-shrink:0;
+  display:inline-flex; align-items:center; justify-content:center; font-size:10px; line-height:1; color:#fff; }
+.pdd-it.on .pdd-box { background:var(--accent); border-color:var(--accent); }
+.pdd-id { font-family:var(--mono); font-size:10.5px; color:var(--txt3); flex-shrink:0; }
+.pdd-nom { flex:1; min-width:0; color:var(--txt2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pdd-it.on .pdd-nom { color:var(--txt); }
+.pdd-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.pdd-dot.actiu { background:var(--green); } .pdd-dot.pendent { background:var(--amber); }
+.pdd-dot.acabat { background:var(--txt3); }
+.pdd-buit { padding:12px; text-align:center; font-size:11px; color:var(--txt3); font-style:italic; }
+.pdd-sel { display:flex; flex-direction:column; gap:3px; margin-top:7px; }
+.pdd-sel-it { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--txt2); }
+.pdd-sel-it .pdd-nom { color:var(--txt2); }
+.pdd-x { border:none; background:none; color:var(--txt3); cursor:pointer; font-size:14px; line-height:1;
+  padding:0 3px; }
+.pdd-x:hover { color:var(--red); }
+
+/* ══ FOOTER ══ */
+.portal-footer { border-top:1px solid var(--border2); margin-top:40px; padding-top:22px;
+  display:flex; flex-direction:column; align-items:center; gap:14px; }
+.portal-footer-logos { display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:center; }
+.portal-footer-logo { height:34px; width:auto; opacity:.55; filter:grayscale(1); transition:.2s; }
+.portal-footer-logo:hover { opacity:1; filter:none; }
+.portal-footer-copy { font-size:10px; color:var(--txt3); text-align:center; }
+
+/* ══ SUPORT INSTITUCIONAL (login + peu) ══
+   Els logos són negres sobre transparent: en mode fosc van dins
+   un panell blanc; en mode clar, directament sobre el fons. */
+.suport { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.suport-lbl { font-size:10px; color:var(--txt3); text-transform:uppercase; letter-spacing:.05em; text-align:center; }
+.suport-logos { display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:16px 22px; padding:10px 16px; border-radius:10px; }
+:root:not([data-theme="light"]) .suport-logos { background:#fff; }
+.suport-logos img { height:30px; width:auto; display:block; }
+.login-card .suport { margin-top:22px; padding-top:18px; border-top:1px solid var(--border); }
+.login-card .suport-logos { gap:12px 16px; padding:8px 12px; }
+.login-card .suport-logos img { height:24px; }
+
+/* ══ MODAL ══ */
+.modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:200; display:none;
+            align-items:center; justify-content:center; padding:16px; }
+.modal-bg.open { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:14px;
+         padding:22px; width:380px; max-width:94vw; }
+.modal h3 { font-size:15px; font-weight:600; margin-bottom:16px; }
+.modal-field { margin-bottom:12px; }
+.modal-field label { display:block; font-size:11px; color:var(--txt3); text-transform:uppercase;
+                     letter-spacing:.04em; margin-bottom:5px; }
+.modal-field input, .modal-field select {
+  width:100%; background:var(--bg); border:1px solid var(--border2); border-radius:7px;
+  padding:9px 11px; font-size:13px; color:var(--txt); font-family:inherit;
+}
+.modal-field input:focus, .modal-field select:focus { outline:none; border-color:var(--accent); }
+.modal-acts { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+.btn { font-size:12px; padding:8px 14px; border-radius:7px; cursor:pointer; font-family:inherit; border:1px solid var(--border); }
+.btn-ghost { background:transparent; color:var(--txt2); }
+.btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+#toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--green); color:#fff; padding:10px 18px; border-radius:8px; font-size:13px;
+  opacity:0; transition:.3s; z-index:300; pointer-events:none; }
+#toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+#toast.err { background:var(--red); }
+.spinner { text-align:center; padding:40px; color:var(--txt3); font-size:12px; }
+
+@media(max-width:600px) {
+  .portal-body { padding:18px 12px 48px; }
+  .links-grid { grid-template-columns:1fr 1fr; }
+  .welcome-nom { font-size:19px; }
+  .tema-titol { font-size:14px; }
+  .bossa-cell-val { font-size:18px; }
+  /* El chip de responsable a la capçalera escurça el títol en mòbil:
+     l'amaguem i mostrem el nom complet dins el cos en desplegar. */
+  .tema-head .resp-chip { display:none; }
+  .tema-body.open .tema-resp-body { display:flex; }
+  .bm-table { font-size:11px; }
+  .bm-table th, .bm-table td { padding:5px 5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-brand-ico" id="brand-ico">P</div>
+      <div>
+        <div class="login-brand-name">Portal client</div>
+        <div class="login-brand-sub" id="brand-sub"></div>
+      </div>
+    </div>
+    <div class="login-field">
+      <label>Usuari</label>
+      <input id="l-user" type="text" autocomplete="username" placeholder="identificador">
+    </div>
+    <div class="login-field">
+      <label>Contrasenya</label>
+      <input id="l-pass" type="password" autocomplete="current-password" placeholder="········">
+    </div>
+    <button class="btn-login" id="l-btn" onclick="doLogin()">Accedir</button>
+    <div class="login-err" id="l-err"></div>
+    <div class="suport" id="suport-login" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app-screen">
+  <nav class="portal-nav">
+    <div class="nav-brand">
+      <div class="nav-brand-ico" id="nav-brand-ico">P</div>
+      <span>Portal client</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-user-nom"></span>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Canviar tema">🌙</button>
+      <button class="btn-logout" id="logout-btn" onclick="doLogout()">Tancar sessió</button>
+    </div>
+  </nav>
+
+  <div class="admin-banner" id="admin-banner">
+    ✎ Mode administrador — editant el portal de <b id="admin-client-nom"></b>. Els canvis es desen al portal del client.
+  </div>
+
+  <div class="portal-body">
+    <div class="welcome-hd">
+      <div class="welcome-nom" id="welcome-nom">Benvingut</div>
+      <div class="welcome-sub" id="welcome-sub">Temes oberts i recursos.</div>
+    </div>
+
+    <div id="links-section"></div>
+    <div id="bossa-section"></div>
+    <div id="acta-section"><div class="spinner">Carregant…</div></div>
+
+    <footer class="portal-footer" id="portal-footer">
+      <div class="portal-footer-logos" id="footer-logos" style="display:none"></div>
+      <div class="suport" id="suport-peu" style="display:none"></div>
+      <div class="portal-footer-copy" id="footer-copy"></div>
+    </footer>
+  </div>
+</div>
+
+<!-- Modal enllaç -->
+<div class="modal-bg" id="link-modal" onclick="if(event.target===this)closeLinkModal()">
+  <div class="modal">
+    <h3>Afegir enllaç</h3>
+    <div class="modal-field">
+      <label>Nom del botó</label>
+      <input id="lk-nom" placeholder="Ex: Mapa del municipi">
+    </div>
+    <div class="modal-field">
+      <label>URL</label>
+      <input id="lk-url" placeholder="https://…">
+    </div>
+    <div class="modal-field">
+      <label>Tipus</label>
+      <select id="lk-tipus">
+        <option value="web">🔗 Web / enllaç general</option>
+        <option value="arxius">📁 Compartir arxius</option>
+        <option value="mapa">🗺️ Mapa</option>
+        <option value="iot">📡 Sensors (IoT)</option>
+      </select>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-ghost" onclick="closeLinkModal()">Cancel·lar</button>
+      <button class="btn btn-primary" onclick="saveLink()">Afegir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal config bossa d'hores -->
+<div class="modal-bg" id="bossa-modal" onclick="if(event.target===this)closeBossaModal()">
+  <div class="modal">
+    <h3>Configurar bossa d'hores</h3>
+    <div class="modal-field">
+      <label>Hores assignades per mes</label>
+      <input id="bo-hores" type="number" step="0.5" min="0" placeholder="20">
+    </div>
+    <div class="modal-field">
+      <label>Saldo inicial acumulat (hores)</label>
+      <input id="bo-inicial" type="number" step="0.5" placeholder="0">
+      <div style="font-size:10px;color:var(--txt3);margin-top:4px">Hores que arrossegues d'abans del reset. Ex: +57</div>
+    </div>
+    <div class="modal-field">
+      <label>Data de reset (compta des de)</label>
+      <input id="bo-reset" type="date">
+    </div>
+    <div class="modal-field">
+      <label>Projectes que computen</label>
+      <div class="pdd" id="bo-projs">
+        <button type="button" class="pdd-trig" onclick="toggleProjDD()">
+          <span class="pdd-trig-lbl buit" id="pdd-lbl">Carregant…</span><span class="pdd-chev">▾</span>
+        </button>
+        <div class="pdd-panel">
+          <div class="pdd-tools">
+            <input id="pdd-q" type="search" placeholder="Cerca per nom o expedient…" autocomplete="off"
+              oninput="_pddQ=this.value;renderProjList()">
+            <div class="pdd-filts" id="pdd-filts"></div>
+          </div>
+          <div class="pdd-list" id="pdd-list"></div>
+        </div>
+        <div class="pdd-sel" id="pdd-sel"></div>
+      </div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-ghost" style="margin-right:auto;color:var(--red)" onclick="disableBossa()">Desactivar</button>
+      <button class="btn btn-ghost" onclick="closeBossaModal()">Cancel·lar</button>
+      <button class="btn btn-primary" onclick="saveBossa()">Desar i activar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INFORME PER MES (admin) ══ -->
+<div class="modal-bg" id="informe-modal" onclick="if(event.target===this)closeInformeModal()">
+  <div class="modal modal-informe">
+    <div id="informe-body"></div>
+    <div class="modal-acts no-print">
+      <button class="btn btn-ghost" onclick="closeInformeModal()">Tancar</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══ CONFIGURACIÓ ═════════════════════════════════════════════
+// Adapta aquests valors a la teva entitat.
+const PORTAL_CFG = {
+  api:      'api/index.php',          // ruta de l'API, relativa a aquesta pàgina
+  inicial:  'P',                      // lletra de la icona
+  subtitol: 'Oficina tècnica',        // sota «Portal client» a la pantalla d'entrada
+  peu:      '',                       // text del peu (p. ex. el nom de l'entitat)
+  // Bloc de suport institucional (login i peu). null = no es mostra.
+  // Exemple:
+  // suport: {
+  //   text:  'Amb el suport de:',
+  //   logos: [ { src:'img/logo-entitat.png', alt:'Entitat que finança' } ],
+  // },
+  suport:   null,
+};
+
+// ── Estat ──
+const API = PORTAL_CFG.api;
+let _mode    = 'client';        // 'client' | 'admin'
+let _clientId = null;
+let _clientNom = '';
+let _tasques = [];
+let _enllacos = [];
+let _logos = [];
+let _bossa = null;          // resultat calculat
+let _bossaCfg = null;       // config (per al modal)
+let _projsDisp = [];        // projectes disponibles (admin)
+let _open = {};                  // temaId → bool obert
+let _editTitol = {};             // temaId → bool editant títol
+let _editDesc = {};              // temaId → bool editant descripció
+let _dragId = null;              // tema que s'arrossega
+let _filtre = new Set(['roig','ambar','verd']);   // estats visibles (acabats ocult per defecte)
+
+// ── Responsables: membres actius de l'equip (els envia portal_data) ──
+let RESP = [];
+let RESP_MAP = {};
+// Filtre de responsables: tot encès per defecte + '_cap' (sense responsable)
+let _filtreResp = new Set(['_cap']);
+const colorSegur = c => /^#[0-9a-f]{3,8}$/i.test(String(c||'')) ? c : '#8a93a8';
+let _respFilterOpen = false;   // desplegable de filtre obert/tancat
+let _selected = new Set();     // temes seleccionats per moure en grup
+
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const uid = p => p + Math.random().toString(36).slice(2,9);
+const isAdmin = () => _mode === 'admin';
+
+// ── Tema clar/fosc ──
+function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === 'light') root.setAttribute('data-theme','light');
+  else root.removeAttribute('data-theme');
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = theme === 'light' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next = cur === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('portal_theme', next); } catch {}
+  applyTheme(next);
+}
+// Aplica el tema desat abans de res
+(function(){ let t='dark'; try { t = localStorage.getItem('portal_theme') || 'dark'; } catch {} applyTheme(t); })();
+
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = type==='err' ? 'err show' : 'show';
+  setTimeout(() => t.className = type==='err' ? 'err' : '', 2600);
+}
+
+async function apiFetch(route, opts={}) {
+  const url = new URL(API, window.location.href);
+  url.searchParams.set('r', route);
+  if (opts.params) Object.entries(opts.params).forEach(([k,v]) => url.searchParams.set(k,v));
+  const res = await fetch(url, {
+    method: opts.method || 'GET',
+    credentials: 'include',
+    headers: opts.body ? {'Content-Type':'application/json'} : {},
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Error de xarxa');
+  return data;
+}
+
+// ── Marca i bloc de suport (de PORTAL_CFG) ──
+function applyConfig() {
+  const ini = (PORTAL_CFG.inicial || 'P').slice(0, 2);
+  document.getElementById('brand-ico').textContent = ini;
+  document.getElementById('nav-brand-ico').textContent = ini;
+  document.getElementById('brand-sub').textContent = PORTAL_CFG.subtitol || '';
+  document.getElementById('footer-copy').textContent = PORTAL_CFG.peu || '';
+  const s = PORTAL_CFG.suport;
+  if (s && Array.isArray(s.logos) && s.logos.length) {
+    const html = `${s.text ? `<div class="suport-lbl">${esc(s.text)}</div>` : ''}
+      <div class="suport-logos">${s.logos.map(l =>
+        `<img src="${esc(l.src)}" alt="${esc(l.alt||'')}">`).join('')}</div>`;
+    ['suport-login','suport-peu'].forEach(id => {
+      const el = document.getElementById(id);
+      el.innerHTML = html; el.style.display = 'flex';
+    });
+  }
+}
+applyConfig();
+
+// ── Init / auth ──
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  const clientParam = params.get('client');
+
+  try {
+    const me = await apiFetch('portal_me', clientParam ? {params:{client:clientParam}} : {});
+    if (me.ok) {
+      if (me.mode === 'client' && me.client) {
+        _mode = 'client'; _clientId = me.client.id; _clientNom = me.client.nom || me.client.id;
+        return showApp();
+      }
+      if (me.mode === 'admin' && me.client) {
+        _mode = 'admin'; _clientId = me.client.id; _clientNom = me.client.nom || me.client.id;
+        return showApp();
+      }
+      if (me.mode === 'admin' && !me.client) {
+        // Equip amb sessió però sense ?client= → tria el client
+        window.location.href = 'admin.html';
+        return;
+      }
+    }
+  } catch {}
+
+  if (clientParam) document.getElementById('l-user').value = clientParam;
+  document.getElementById('l-pass')?.focus();
+}
+
+async function doLogin() {
+  const btn = document.getElementById('l-btn');
+  const user = document.getElementById('l-user').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  const err = document.getElementById('l-err');
+  err.textContent = '';
+  if (!user || !pass) { err.textContent = 'Omple els dos camps.'; return; }
+  btn.disabled = true; btn.textContent = 'Accedint…';
+  try {
+    const res = await apiFetch('portal_login', { method:'POST', body:{ user, pass } });
+    if (res.ok) {
+      _mode='client'; _clientId=res.client.id; _clientNom=res.client.nom||res.client.id;
+      showApp();
+    } else err.textContent = res.error || 'Error';
+  } catch(e) { err.textContent = e.message; }
+  finally { btn.disabled=false; btn.textContent='Accedir'; }
+}
+
+async function doLogout() {
+  if (isAdmin()) { window.location.href = 'admin.html'; return; }
+  try { await apiFetch('portal_logout', { method:'POST' }); } catch {}
+  location.reload();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+
+// ── App ──
+async function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'flex';
+  document.getElementById('nav-user-nom').textContent = _clientNom;
+  document.getElementById('welcome-nom').textContent = isAdmin() ? _clientNom : `Hola, ${_clientNom}`;
+
+  if (isAdmin()) {
+    document.getElementById('admin-banner').classList.add('show');
+    document.getElementById('admin-client-nom').textContent = _clientNom;
+    document.getElementById('logout-btn').textContent = '← Tornar als clients';
+  }
+  await loadData();
+}
+
+async function loadData() {
+  try {
+    const params = isAdmin() ? { client:_clientId } : {};
+    const data = await apiFetch('portal_data', { params });
+    RESP = (data.responsables || []).map(r => ({ id:String(r.id), nom:String(r.nom||r.id), col:colorSegur(r.color) }));
+    RESP_MAP = Object.fromEntries(RESP.map(r => [r.id, r]));
+    _filtreResp = new Set([...RESP.map(r => r.id), '_cap']);
+    _tasques  = data.tasques  || [];
+    _tasques.forEach(t => {
+      if (t.descripcio == null) t.descripcio = '';
+      if (typeof t.cos !== 'string') t.cos = '';
+      if (typeof t.fet !== 'boolean') t.fet = false;
+      if (typeof t.responsable !== 'string' || !RESP_MAP[t.responsable]) t.responsable = '';
+      delete t.entrades;   // estructura antiga (subdivisió) descartada
+    });
+    _enllacos = data.enllacos || [];
+    _logos    = data.logos    || [];
+    _bossa    = data.bossa    || null;
+    _tasques.sort((a,b) => (a.ordre||0) - (b.ordre||0));
+    renderLinks();
+    renderBossa();
+    renderActa();
+    renderFooter();
+  } catch(e) {
+    document.getElementById('acta-section').innerHTML =
+      `<div class="acta-empty"><div class="acta-empty-ico">✗</div>No s'han pogut carregar les dades.<br><small>${esc(e.message)}</small></div>`;
+  }
+}
+
+// ── ENLLAÇOS ──
+const LINK_META = {
+  web:    { ico:'🔗', label:'Web' },
+  arxius: { ico:'📁', label:'Arxius compartits' },
+  mapa:   { ico:'🗺️', label:'Mapa' },
+  iot:    { ico:'📡', label:'Sensors (IoT)' },
+};
+
+function renderLinks() {
+  const el = document.getElementById('links-section');
+  const admin = isAdmin();
+  if (!_enllacos.length && !admin) { el.innerHTML = ''; return; }
+
+  const cards = _enllacos.map(e => {
+    const m = LINK_META[e.tipus] || LINK_META.web;
+    return `<a class="link-btn" href="${esc(e.url)}" target="_blank" rel="noopener"
+              ${admin ? `onclick="if(window.__editLinks){event.preventDefault();return false}"` : ''}>
+      <div class="link-ico ${esc(e.tipus)}">${m.ico}</div>
+      <div class="link-body">
+        <div class="link-nom">${esc(e.nom)}</div>
+        <div class="link-tipus">${m.label}</div>
+      </div>
+      ${admin ? `<span class="link-del" onclick="event.preventDefault();event.stopPropagation();delLink('${esc(e.id)}')">✕</span>` : ''}
+    </a>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="links-bloc ${admin && window.__editLinks ? 'editing':''}">
+      <div class="links-hd">
+        <span class="links-hd-ttl">Recursos i enllaços</span>
+        ${admin ? `<button class="btn-logout" onclick="toggleEditLinks()">${window.__editLinks?'✓ Fet':'✎ Editar'}</button>` : ''}
+      </div>
+      <div class="links-grid">
+        ${cards}
+        ${admin && window.__editLinks ? `<button class="link-add" onclick="openLinkModal()">+ Afegir enllaç</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function toggleEditLinks() { window.__editLinks = !window.__editLinks; renderLinks(); }
+
+function openLinkModal() {
+  document.getElementById('lk-nom').value = '';
+  document.getElementById('lk-url').value = '';
+  document.getElementById('lk-tipus').value = 'web';
+  document.getElementById('link-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('lk-nom').focus(), 60);
+}
+function closeLinkModal(){ document.getElementById('link-modal').classList.remove('open'); }
+
+async function saveLink() {
+  const nom = document.getElementById('lk-nom').value.trim();
+  const url = document.getElementById('lk-url').value.trim();
+  const tipus = document.getElementById('lk-tipus').value;
+  if (!nom || !url) { toast('Nom i URL obligatoris','err'); return; }
+  _enllacos.push({ id:uid('e'), nom, url, tipus, ordre:_enllacos.length });
+  closeLinkModal();
+  await persistLinks();
+  renderLinks();
+}
+
+async function delLink(id) {
+  _enllacos = _enllacos.filter(e => e.id !== id);
+  await persistLinks();
+  renderLinks();
+}
+
+async function persistLinks() {
+  try {
+    await apiFetch('portal_enllacos', {
+      method:'PUT',
+      params: isAdmin() ? { client:_clientId } : {},
+      body: { enllacos:_enllacos },
+    });
+    toast('Enllaços desats');
+  } catch(e) { toast('Error: '+e.message,'err'); }
+}
+
+// ── BOSSA D'HORES ──
+function fmtH(n){ return (Math.round(n*10)/10).toLocaleString('ca-ES'); }
+
+function renderBossa() {
+  const el = document.getElementById('bossa-section');
+  const admin = isAdmin();
+  const b = _bossa;
+
+  // Sense bossa activa: el client no veu res; l'admin veu botó per activar.
+  if (!b || !b.actiu) {
+    el.innerHTML = admin
+      ? `<div class="bossa-bloc"><div class="bossa-hd">
+           <span class="bossa-hd-ttl">⏳ Bossa d'hores</span>
+           <button class="btn-logout" onclick="openBossaModal()">Configurar</button></div>
+           <div style="font-size:12px;color:var(--txt3)">No activada per a aquest client.</div></div>`
+      : '';
+    return;
+  }
+
+  const saldo = b.saldo || 0;
+  const cls = saldo >= 0 ? 'pos' : 'neg';
+  const signe = saldo > 0 ? '+' : '';
+
+  el.innerHTML = `
+    <div class="bossa-bloc">
+      <div class="bossa-hd">
+        <span class="bossa-hd-ttl">⏳ Bossa d'hores</span>
+        ${admin ? `<button class="btn-logout" onclick="openBossaModal()">✎ Configurar</button>` : ''}
+      </div>
+      <div class="bossa-grid">
+        <div class="bossa-cell">
+          <div class="bossa-cell-lbl">Aquest mes</div>
+          <div class="bossa-cell-val">${fmtH(b.hores_mes)}<span style="font-size:13px;color:var(--txt3)">h</span></div>
+          <div class="bossa-cell-sub">de ${fmtH(b.hores_mensuals)}h assignades</div>
+        </div>
+        <div class="bossa-cell">
+          <div class="bossa-cell-lbl">Saldo acumulat</div>
+          <div class="bossa-cell-val ${cls}">${signe}${fmtH(saldo)}<span style="font-size:13px;color:var(--txt3)">h</span></div>
+          <div class="bossa-cell-sub">${saldo>=0?'a favor':'excedit'}</div>
+        </div>
+        <div class="bossa-cell">
+          <div class="bossa-cell-lbl">Total fet</div>
+          <div class="bossa-cell-val">${fmtH(b.hores_total)}<span style="font-size:13px;color:var(--txt3)">h</span></div>
+          <div class="bossa-cell-sub">en ${b.mesos} ${b.mesos===1?'mes':'mesos'}</div>
+        </div>
+      </div>
+      ${admin ? `<div class="bossa-foot">Comptant ${b.projectes.length} projecte(s) des de ${b.reset_data||'—'}.${b.saldo_inicial ? ` Saldo inicial: ${b.saldo_inicial>0?'+':''}${fmtH(b.saldo_inicial)}h.` : ''} Assignació: ${fmtH(b.hores_mensuals)}h/mes × ${b.mesos} = ${fmtH(b.hores_mensuals*b.mesos)}h.</div>` : ''}
+      ${renderBossaMesos(b)}
+    </div>`;
+}
+
+// Noms complets de mesos en català
+const MESOS_CA = ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+function fmtMes(ym) {
+  const [y,m] = ym.split('-');
+  return `${MESOS_CA[parseInt(m,10)-1]} ${y}`;
+}
+function fmtMesCurt(ym) {
+  const [, m] = ym.split('-');
+  return MESOS_CA[parseInt(m,10)-1];
+}
+function fmtDataCurta(d) {
+  const [y,mo,dia] = d.split('-');
+  return `${dia}/${mo}`;
+}
+
+// ── Què mostra cada línia de fitxatge (desglossament i informe) ──
+// · Projectes de serveis tècnics ("Serveis tècnics …" o sigla "ST"): el nom
+//   es repetiria a cada línia sense aportar res; el que explica la feina és
+//   el comentari. Si no n'hi ha, es mostra el nom per no deixar la línia buida.
+// · Resta de projectes: el nom del projecte ja explica la feina; el
+//   comentari va a sota només si n'hi ha.
+// Retorna { proj, txt }: proj = nom (estil destacat), txt = comentari.
+function esProjecteST(nom) {
+  const n = String(nom || '');
+  const norm = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return /\bST\b/.test(n) || /\bserveis\s+tecnics\b/.test(norm);
+}
+function fxLinia(f) {
+  const nom = String(f.projecte  || '').trim();
+  const com = String(f.comentari || '').trim();
+  if (esProjecteST(nom)) return com ? { proj:'', txt:com } : { proj:nom, txt:'' };
+  if (!nom)              return { proj:'', txt: com || '—' };
+  return { proj:nom, txt:com };
+}
+
+// Any seleccionat a la taula de balanç (per defecte, l'actual)
+let _bossaYear = new Date().getFullYear();
+// Mesos desplegats (ym) dins la taula de balanç
+let _bossaMesObert = new Set();
+
+function bossaYearPrev() { _bossaYear--; _bossaMesObert.clear(); renderBossa(); }
+function bossaYearNext() { _bossaYear++; _bossaMesObert.clear(); renderBossa(); }
+function toggleBossaMes(ym) {
+  if (_bossaMesObert.has(ym)) _bossaMesObert.delete(ym); else _bossaMesObert.add(ym);
+  renderBossa();
+}
+
+// Taula de balanç mes a mes (hores fetes · balanç · bossa acumulada).
+// Mostra només els mesos de l'any seleccionat; la columna Bossa arrossega
+// el saldo acumulat de tots els anys anteriors.
+function renderBossaMesos(b) {
+  const all = (b && b.mesos_detall) || [];
+  if (!all.length) return '';
+  const admin = isAdmin();
+  const yr = String(_bossaYear);
+  const delAny = all.filter(m => m.ym.startsWith(yr));
+
+  // Rang d'anys disponible (per limitar les fletxes)
+  const anys = all.map(m => parseInt(m.ym.slice(0,4),10));
+  const minY = Math.min(...anys), maxY = Math.max(...anys);
+
+  let body;
+  if (!delAny.length) {
+    body = `<tr><td colspan="4" class="bm-buit">Sense dades per a ${yr}.</td></tr>`;
+  } else {
+    body = delAny.map(m => {
+      const bc = m.balanc, bcCls = bc > 0 ? 'pos' : (bc < 0 ? 'neg' : '');
+      const bs = m.bossa,  bsCls = bs >= 0 ? 'pos' : 'neg';
+      const fx = m.fitxatges || [];
+      const obert = _bossaMesObert.has(m.ym);
+      const hasFx = fx.length > 0;
+      const main = `<tr class="bm-row ${hasFx?'expand':''} ${obert?'obert':''}"
+          ${hasFx?`onclick="toggleBossaMes('${m.ym}')"`:''}>
+        <td class="bm-mes">${hasFx?`<span class="bm-chev ${obert?'open':''}">▸</span>`:'<span class="bm-chev-sp"></span>'}${fmtMesCurt(m.ym)}</td>
+        <td class="bm-num">${fmtH(m.fetes)}h</td>
+        <td class="bm-num ${bcCls}">${bc>0?'+':''}${fmtH(bc)}h</td>
+        <td class="bm-num ${bsCls}">${bs>0?'+':''}${fmtH(bs)}h</td>
+      </tr>`;
+      let detall = '';
+      if (obert && hasFx) {
+        const items = fx.map(f => { const l = fxLinia(f); return `<div class="bm-fx">
+            <span class="bm-fx-data">${fmtDataCurta(f.data)}</span>
+            <span class="bm-fx-h">${fmtH(f.hores)}h</span>
+            <span class="bm-fx-com">${l.proj?`<span class="bm-fx-proj">${esc(l.proj)}</span>`:''}${l.txt?`<span class="bm-fx-txt">${esc(l.txt)}</span>`:''}</span>
+            <span class="bm-fx-pers">${esc(f.persona)}</span>
+          </div>`; }).join('');
+        const btnInf = admin ? `<div class="bm-fx-acc">
+            <button class="btn-logout" onclick="event.stopPropagation();openInformeModal('${m.ym}')">📄 Informe d'aquest mes</button>
+          </div>` : '';
+        detall = `<tr class="bm-detall"><td colspan="4"><div class="bm-fx-list">${items}${btnInf}</div></td></tr>`;
+      }
+      return main + detall;
+    }).join('');
+  }
+
+  // Fila de saldo inicial: només si l'any seleccionat és el primer del període.
+  const ini = b.saldo_inicial || 0;
+  const iniRow = (ini && parseInt(yr,10) === minY) ? `<tr class="bm-ini">
+      <td class="bm-mes"><span class="bm-chev-sp"></span>Saldo inicial</td>
+      <td class="bm-num">—</td>
+      <td class="bm-num">—</td>
+      <td class="bm-num ${ini>=0?'pos':'neg'}">${ini>0?'+':''}${fmtH(ini)}h</td>
+    </tr>` : '';
+
+  return `
+    <div class="bossa-mesos">
+      <div class="bossa-mesos-top">
+        <div class="bossa-mesos-ttl">Balanç per mes</div>
+        <div class="year-sel">
+          <button class="year-btn" onclick="bossaYearPrev()" ${_bossaYear<=minY?'disabled':''}>‹</button>
+          <span class="year-lbl">${_bossaYear}</span>
+          <button class="year-btn" onclick="bossaYearNext()" ${_bossaYear>=maxY?'disabled':''}>›</button>
+        </div>
+      </div>
+      <table class="bm-table">
+        <thead><tr>
+          <th>Mes</th><th>Hores fetes</th><th>Balanç</th><th>Bossa</th>
+        </tr></thead>
+        <tbody>${iniRow}${body}</tbody>
+      </table>
+    </div>`;
+}
+
+async function openBossaModal() {
+  document.getElementById('bossa-modal').classList.add('open');
+  try {
+    const cfgRes = await apiFetch('portal_bossa', { params:{ client:_clientId } });
+    _bossaCfg = cfgRes.config || { actiu:false, projectes:[], hores_mensuals:0, saldo_inicial:0, reset_data:null };
+  } catch { _bossaCfg = { actiu:false, projectes:[], hores_mensuals:0, saldo_inicial:0, reset_data:null }; }
+
+  if (!_projsDisp.length) {
+    try { _projsDisp = await apiFetch('portal_projectes', { params:{ client:_clientId } }); } catch {}
+  }
+
+  document.getElementById('bo-hores').value   = _bossaCfg.hores_mensuals || '';
+  document.getElementById('bo-inicial').value = _bossaCfg.saldo_inicial || '';
+  document.getElementById('bo-reset').value   = _bossaCfg.reset_data || '';
+  _pddQ = ''; const q = document.getElementById('pdd-q'); if (q) q.value = '';
+  toggleProjDD(false);
+  renderBossaProjChips();
+}
+
+// ── Selector desplegable de projectes (bossa) ──
+const PDD_ESTATS = [['actiu','Actius'],['pendent','Pendents'],['acabat','Acabats']];
+let _pddFiltre = new Set(['actiu','pendent']);   // per defecte: actius + pendents
+let _pddQ = '';
+const _pddNorm = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+function renderBossaProjChips() {        // (nom mantingut: el crida openBossaModal)
+  renderProjFilts();
+  renderProjList();
+  renderProjSel();
+}
+
+function toggleProjDD(force) {
+  const dd = document.getElementById('bo-projs');
+  const open = force !== undefined ? force : !dd.classList.contains('open');
+  dd.classList.toggle('open', open);
+  if (open) setTimeout(() => document.getElementById('pdd-q')?.focus(), 30);
+}
+
+function toggleProjFiltre(e) {
+  _pddFiltre.has(e) ? _pddFiltre.delete(e) : _pddFiltre.add(e);
+  renderProjFilts(); renderProjList();
+}
+
+function renderProjFilts() {
+  const el = document.getElementById('pdd-filts');
+  if (!el) return;
+  el.innerHTML = PDD_ESTATS.map(([k,l]) => {
+    const n = _projsDisp.filter(p => p.estat === k).length;
+    return `<span class="pdd-f ${_pddFiltre.has(k)?'on':''}" onclick="toggleProjFiltre('${k}')">
+      <span class="pdd-dot ${k}"></span>${l} <span style="opacity:.6">${n}</span></span>`;
+  }).join('');
+}
+
+function renderProjList() {
+  const el = document.getElementById('pdd-list');
+  if (!el) return;
+  const sel = new Set(_bossaCfg.projectes || []);
+  const toks = _pddNorm(_pddQ).split(/\s+/).filter(Boolean);
+  const list = _projsDisp.filter(p => {
+    if (_pddFiltre.size && !_pddFiltre.has(p.estat)) return false;
+    const hay = _pddNorm(p.id + ' ' + p.nom);
+    return toks.every(t => hay.includes(t));
+  });
+  if (!_projsDisp.length) { el.innerHTML = '<div class="pdd-buit">Cap projecte.</div>'; return; }
+  if (!list.length)       { el.innerHTML = '<div class="pdd-buit">Cap projecte amb aquest filtre.</div>'; return; }
+  el.innerHTML = list.map(p => {
+    const on = sel.has(p.id);
+    return `<div class="pdd-it ${on?'on':''}" onclick="toggleBossaProj('${esc(p.id)}')" title="${esc(p.id)} · ${esc(p.nom)}">
+      <span class="pdd-box">${on?'✓':''}</span>
+      <span class="pdd-id">${esc(p.id)}</span>
+      <span class="pdd-nom">${esc(p.nom)}</span>
+      <span class="pdd-dot ${esc(p.estat)}" title="${esc(p.estat)}"></span>
+    </div>`;
+  }).join('');
+}
+
+function renderProjSel() {
+  const ids = _bossaCfg.projectes || [];
+  const lbl = document.getElementById('pdd-lbl');
+  const box = document.getElementById('pdd-sel');
+  const byId = Object.fromEntries(_projsDisp.map(p => [p.id, p]));
+  if (lbl) {
+    lbl.classList.toggle('buit', !ids.length);
+    lbl.textContent = !ids.length ? 'Tria els projectes…'
+      : ids.length === 1 ? (byId[ids[0]]?.nom || ids[0])
+      : `${ids.length} projectes seleccionats`;
+  }
+  if (box) box.innerHTML = ids.map(id => {
+    const p = byId[id];
+    return `<div class="pdd-sel-it">
+      <span class="pdd-dot ${esc(p?.estat||'')}"></span>
+      <span class="pdd-id">${esc(id)}</span>
+      <span class="pdd-nom">${esc(p?.nom || '(projecte no trobat)')}</span>
+      <button type="button" class="pdd-x" title="Treure" onclick="toggleBossaProj('${esc(id)}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleBossaProj(id) {
+  const s = new Set(_bossaCfg.projectes || []);
+  s.has(id) ? s.delete(id) : s.add(id);
+  _bossaCfg.projectes = [...s];
+  renderProjList();
+  renderProjSel();
+}
+
+function closeBossaModal(){ toggleProjDD(false); document.getElementById('bossa-modal').classList.remove('open'); }
+
+// ── Informe per mes (admin) ──────────────────────────────────
+// Taula resum anual del balanç + detall de fitxatges NOMÉS del mes triat.
+function openInformeModal(ym) {
+  const b = _bossa;
+  if (!b || !b.actiu) return;
+  const yr = ym.slice(0,4);
+  const delAny = (b.mesos_detall || []).filter(m => m.ym.startsWith(yr));
+  const mes = delAny.find(m => m.ym === ym);
+  if (!mes) return;
+
+  // Totals de l'any (per a la taula resum)
+  const totFetes = delAny.reduce((a,m)=>a+m.fetes, 0);
+  const totAssig = delAny.length * (b.hores_mensuals || 0);
+  const totBal   = totAssig - totFetes;
+  const bossaFin = delAny.length ? delAny[delAny.length-1].bossa : (b.saldo_inicial||0);
+
+  // Taula de balanç anual (una fila per mes; ressalta el mes triat)
+  const balRows = delAny.map(m => {
+    const bc=m.balanc, bcCls=bc>0?'pos':(bc<0?'neg':'');
+    const bs=m.bossa, bsCls=bs>=0?'pos':'neg';
+    const hl = m.ym===ym ? ' class="inf-hl"' : '';
+    return `<tr${hl}>
+      <td class="bm-mes">${fmtMesCurt(m.ym)}</td>
+      <td class="bm-num">${fmtH(m.fetes)}h</td>
+      <td class="bm-num">${fmtH(b.hores_mensuals)}h</td>
+      <td class="bm-num ${bcCls}">${bc>0?'+':''}${fmtH(bc)}h</td>
+      <td class="bm-num ${bsCls}">${bs>0?'+':''}${fmtH(bs)}h</td>
+    </tr>`;
+  }).join('');
+  const balFoot = `<tr class="inf-foot">
+      <td class="bm-mes">Total ${yr}</td>
+      <td class="bm-num">${fmtH(totFetes)}h</td>
+      <td class="bm-num">${fmtH(totAssig)}h</td>
+      <td class="bm-num ${totBal>=0?'pos':'neg'}">${totBal>0?'+':''}${fmtH(totBal)}h</td>
+      <td class="bm-num ${bossaFin>=0?'pos':'neg'}">${bossaFin>0?'+':''}${fmtH(bossaFin)}h</td>
+    </tr>`;
+
+  // Detall de fitxatges NOMÉS del mes triat
+  const fx = mes.fitxatges || [];
+  const fxRows = fx.length ? fx.map(f => { const l = fxLinia(f); return `<tr>
+      <td class="bm-mes">${fmtDataCurta(f.data)}</td>
+      <td class="bm-num">${fmtH(f.hores)}h</td>
+      <td class="inf-com">${l.proj?`<span class="inf-proj">${esc(l.proj)}</span>`:''}${esc(l.txt)}</td>
+      <td class="inf-pers">${esc(f.persona)}</td>
+    </tr>`; }).join('') : '<tr><td colspan="4" class="bm-buit">Sense fitxatges aquest mes.</td></tr>';
+
+  const html = `
+    <div class="inf-head">
+      <div class="inf-ttl">Informe d'hores — ${esc(_clientNom)}</div>
+      <div class="inf-sub">${fmtMes(ym)} · ${b.projectes.length} projecte(s)</div>
+    </div>
+    <div class="inf-totals">
+      <div class="inf-tot"><span class="inf-tot-lbl">Fetes (${fmtMesCurt(ym)})</span><span class="inf-tot-val">${fmtH(mes.fetes)}h</span></div>
+      <div class="inf-tot"><span class="inf-tot-lbl">Balanç mes</span><span class="inf-tot-val ${mes.balanc>=0?'pos':'neg'}">${mes.balanc>0?'+':''}${fmtH(mes.balanc)}h</span></div>
+      <div class="inf-tot"><span class="inf-tot-lbl">Bossa acumulada</span><span class="inf-tot-val ${mes.bossa>=0?'pos':'neg'}">${mes.bossa>0?'+':''}${fmtH(mes.bossa)}h</span></div>
+    </div>
+
+    <div class="inf-sec-ttl">Balanç anual ${yr}</div>
+    <table class="inf-table">
+      <thead><tr><th>Mes</th><th>Fetes</th><th>Assig.</th><th>Balanç</th><th>Bossa</th></tr></thead>
+      <tbody>${balRows}${balFoot}</tbody>
+    </table>
+
+    <div class="inf-sec-ttl">Fitxatges de ${fmtMes(ym)}</div>
+    <table class="inf-table">
+      <thead><tr><th>Data</th><th>Hores</th><th class="l">Projecte · Comentari</th><th class="l">Persona</th></tr></thead>
+      <tbody>${fxRows}</tbody>
+    </table>`;
+
+  document.getElementById('informe-body').innerHTML = html;
+  document.getElementById('informe-modal').classList.add('open');
+}
+function closeInformeModal(){ document.getElementById('informe-modal').classList.remove('open'); }
+
+async function saveBossa() {
+  const hores = parseFloat(document.getElementById('bo-hores').value) || 0;
+  const reset = document.getElementById('bo-reset').value || null;
+  const projs = _bossaCfg.projectes || [];
+
+  if (!hores || !reset || !projs.length) {
+    toast('Cal hores/mes, data de reset i almenys un projecte', 'err');
+    return;
+  }
+
+  const body = {
+    actiu: true,                                   // desar = activar
+    hores_mensuals: hores,
+    saldo_inicial: parseFloat(document.getElementById('bo-inicial').value) || 0,
+    reset_data: reset,
+    projectes: projs,
+  };
+  try {
+    const r = await apiFetch('portal_bossa', { method:'PUT', params:{ client:_clientId }, body });
+    _bossa = r.bossa; _bossaCfg = r.config;
+    closeBossaModal();
+    renderBossa();
+    toast('Bossa activada');
+  } catch(e) { toast('Error: '+e.message,'err'); }
+}
+
+async function disableBossa() {
+  try {
+    const r = await apiFetch('portal_bossa', { method:'PUT', params:{ client:_clientId },
+      body: { ..._bossaCfg, actiu:false } });
+    _bossa = r.bossa; _bossaCfg = r.config;
+    closeBossaModal();
+    renderBossa();
+    toast('Bossa desactivada');
+  } catch(e) { toast('Error: '+e.message,'err'); }
+}
+
+// ── ACTA / TASQUES ──
+const SEM = { verd:'🟢', ambar:'🟡', roig:'🔴' };
+const SEM_NEXT = { verd:'ambar', ambar:'roig', roig:'verd' };
+
+function renderActa() {
+  const el = document.getElementById('acta-section');
+
+  // Comptadors per als chips
+  const comptes = { roig:0, ambar:0, verd:0, acabats:0 };
+  _tasques.forEach(t => {
+    if (t.fet) comptes.acabats++;
+    else comptes[t.estat] !== undefined && comptes[t.estat]++;
+  });
+
+  const chip = (key, lbl, dotClass) =>
+    `<span class="filtre-chip ${_filtre.has(key)?'on':''}" onclick="toggleFiltre('${key}')">
+      <span class="filtre-dot ${dotClass}"></span>${lbl} <span class="filtre-n">${comptes[key]}</span>
+    </span>`;
+
+  let html = `<div class="acta-hd">
+      <span class="acta-hd-ttl">Temes</span>
+      <div class="filtre-chips">
+        ${chip('roig','Prioritari','roig')}
+        ${chip('ambar','Mig','ambar')}
+        ${chip('verd','No prioritari','verd')}
+        ${chip('acabats','Acabats','done')}
+      </div>
+    </div>`;
+
+  // ── Desplegable de filtre per responsable ──
+  const comptesResp = {};
+  RESP.forEach(r => comptesResp[r.id] = 0);
+  comptesResp._cap = 0;
+  _tasques.forEach(t => {
+    const key = (t.responsable && RESP_MAP[t.responsable]) ? t.responsable : '_cap';
+    comptesResp[key]++;
+  });
+  const totalKeys = RESP.length + 1;
+  const actius = _filtreResp.size;
+  const totsOn = actius === totalKeys;
+  // Resum visual al botó: punts dels responsables actius (max 4)
+  const dotsResum = RESP.filter(r => _filtreResp.has(r.id))
+    .slice(0, 4)
+    .map(r => `<i style="background:${r.col}"></i>`).join('') || '';
+  const btnLbl = totsOn ? 'Tots' : `${actius} de ${totalKeys}`;
+
+  const fItem = (key, lbl, col) =>
+    `<div class="resp-filter-item ${_filtreResp.has(key)?'on':''}" onclick="event.stopPropagation();toggleFiltreResp('${esc(key)}')">
+      <span class="rfi-dot" style="background:${col||'var(--txt3)'}"></span>
+      <span>${esc(lbl)}</span>
+      <span class="rfi-n">${comptesResp[key]}</span>
+      <span class="rfi-check">✓</span>
+    </div>`;
+
+  html += `<div class="resp-filter-wrap">
+      <button class="resp-filter-btn ${totsOn?'':'actiu'} ${_respFilterOpen?'open':''}"
+        onclick="event.stopPropagation();toggleRespFilterPop()">
+        Responsables
+        <span class="rf-dots">${dotsResum}</span>
+        <span class="filtre-n" style="opacity:.7">${btnLbl}</span>
+        <span class="rf-caret">▾</span>
+      </button>
+      ${_respFilterOpen ? `<div class="resp-filter-pop" onclick="event.stopPropagation()">
+        ${RESP.map(r => fItem(r.id, r.nom, r.col)).join('')}
+        ${fItem('_cap','Sense responsable','')}
+        <div class="resp-filter-sep"></div>
+        <div class="resp-filter-all" onclick="event.stopPropagation();setAllResp(${totsOn?'false':'true'})">
+          ${totsOn ? 'Desmarcar tots' : 'Marcar tots'}</div>
+      </div>` : ''}
+    </div>`;
+
+  // Ordenació: no-acabats primer (per ordre), després acabats (per ordre)
+  const ordenats = [..._tasques].sort((a,b) => {
+    if (!!a.fet !== !!b.fet) return a.fet ? 1 : -1;
+    return (a.ordre||0) - (b.ordre||0);
+  });
+
+  // Filtre: un tema es mostra si està acabat i 'acabats' actiu,
+  // o si no està acabat i el seu estat està actiu.
+  // A més, ha de coincidir amb el filtre de responsable.
+  const visibles = ordenats.filter(t => {
+    const passaEstat = t.fet ? _filtre.has('acabats') : _filtre.has(t.estat);
+    if (!passaEstat) return false;
+    const rkey = (t.responsable && RESP_MAP[t.responsable]) ? t.responsable : '_cap';
+    return _filtreResp.has(rkey);
+  });
+
+  // Barra de selecció múltiple (només si hi ha seleccionats)
+  if (_selected.size) {
+    html += `<div class="sel-bar">
+      <b>${_selected.size}</b> tema${_selected.size>1?'s':''} seleccionat${_selected.size>1?'s':''}
+      <span class="sel-hint">· arrossega'n un per moure'ls tots junts</span>
+      <button class="sel-clear" onclick="clearSelect()">Netejar selecció</button>
+    </div>`;
+  }
+
+  if (!_tasques.length) {
+    html += `<div class="acta-empty"><div class="acta-empty-ico">◷</div>
+      Encara no hi ha temes. Afegeix-ne el primer.</div>`;
+  } else if (!visibles.length) {
+    html += `<div class="acta-empty"><div class="acta-empty-ico">⊘</div>
+      Cap tema coincideix amb el filtre.</div>`;
+  } else {
+    html += visibles.map(t => renderTema(t)).join('');
+  }
+
+  html += `<button class="tema-add" onclick="addTema()">+ Afegir tema</button>`;
+  el.innerHTML = html;
+  setupDrag();
+  setupMarquee();
+}
+
+function toggleFiltre(key) {
+  _filtre.has(key) ? _filtre.delete(key) : _filtre.add(key);
+  renderActa();
+}
+
+function toggleSelect(id) {
+  _selected.has(id) ? _selected.delete(id) : _selected.add(id);
+  renderActa();
+}
+function clearSelect() {
+  _selected.clear();
+  renderActa();
+}
+
+function toggleFiltreResp(key) {
+  _filtreResp.has(key) ? _filtreResp.delete(key) : _filtreResp.add(key);
+  renderActa();
+}
+
+function toggleRespFilterPop() {
+  _respFilterOpen = !_respFilterOpen;
+  renderActa();
+  if (_respFilterOpen) {
+    setTimeout(() => document.addEventListener('click', closeRespFilterPop, true), 0);
+  }
+}
+function closeRespFilterPop() {
+  if (!_respFilterOpen) return;
+  _respFilterOpen = false;
+  document.removeEventListener('click', closeRespFilterPop, true);
+  renderActa();
+}
+function setAllResp(on) {
+  _filtreResp = on ? new Set([...RESP.map(r => r.id), '_cap']) : new Set();
+  renderActa();
+}
+
+function renderTema(t) {
+  const open = !!_open[t.id];
+  const editingT = !!_editTitol[t.id];
+  const editingD = !!_editDesc[t.id];
+  const titol = t.titol || '';
+  const descripcio = t.descripcio || '';
+  const done = !!t.fet;
+
+  return `<div class="tema ${esc(t.estat)} ${done?'done':''} ${_selected.has(t.id)?'sel':''}" id="tema-${esc(t.id)}" data-id="${esc(t.id)}">
+    <div class="tema-head" onclick="toggleTema('${esc(t.id)}')">
+      <div class="tema-drag" title="Arrossega per reordenar" data-drag="${esc(t.id)}"
+           onclick="event.stopPropagation()">⠿</div>
+      <div class="tema-sem ${done?'done':esc(t.estat)}"
+        onclick="event.stopPropagation();${done?'':`cycleSem('${esc(t.id)}')`}"
+        title="${done?'Tema acabat':'Canviar prioritat'}">${done?'⚪':(SEM[t.estat]||'⚪')}</div>
+      ${editingT ? `
+        <div class="tema-titol-edit" contenteditable="true" id="titol-${esc(t.id)}"
+             data-ph="Títol del tema…"
+             onclick="event.stopPropagation()"
+             onblur="onTitolBlur('${esc(t.id)}')"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${esc(titol)}</div>
+        ${renderRespChip(t)}
+      ` : `
+        <div class="tema-titol ${titol?'':'empty'} ${done?'done':''}"
+             ondblclick="event.stopPropagation();startEditTitol('${esc(t.id)}')"
+             title="Clic per desplegar · doble clic per editar">${esc(titol) || 'Sense títol'}</div>
+        ${renderRespChip(t)}
+        <div class="tema-pencil" onclick="event.stopPropagation();startEditTitol('${esc(t.id)}')" title="Editar títol">✎</div>
+        <div class="tema-pencil" onclick="event.stopPropagation();delTema('${esc(t.id)}')" title="Eliminar tema" style="color:var(--red)">🗑</div>
+      `}
+      <div class="tema-chevron ${open?'open':''}">▾</div>
+    </div>
+    <div class="tema-body ${open?'open':''}">
+      ${renderRespBody(t)}
+      ${editingD ? `
+        <div class="tema-desc-edit" contenteditable="true" id="desc-${esc(t.id)}"
+             data-ph="Descripció del tema…"
+             onblur="onDescBlur('${esc(t.id)}')"
+             onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur()}">${esc(descripcio).replace(/\n/g,'<br>')}</div>
+      ` : `
+        <div class="tema-desc ${descripcio?'':'empty'}"
+             onclick="startEditDesc('${esc(t.id)}')"
+             title="Clic per editar la descripció">${descripcio ? esc(descripcio).replace(/\n/g,'<br>') : 'Afegir descripció…'}</div>
+      `}
+      ${open ? `
+      <div class="rich-toolbar show">
+        <button class="tb-btn" onmousedown="event.preventDefault()" onclick="fmt('${esc(t.id)}','bold')"><b>B</b></button>
+        <button class="tb-btn" onmousedown="event.preventDefault()" onclick="fmt('${esc(t.id)}','insertUnorderedList')">• Llista</button>
+        <button class="tb-btn" onmousedown="event.preventDefault()" onclick="fmt('${esc(t.id)}','outdent')">⇤</button>
+        <button class="tb-btn" onmousedown="event.preventDefault()" onclick="fmt('${esc(t.id)}','indent')">⇥</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn col" style="color:#ef4444" onmousedown="event.preventDefault()" onclick="fmtColor('${esc(t.id)}','#ef4444')" title="Vermell">A</button>
+        <button class="tb-btn col" style="color:#22c55e" onmousedown="event.preventDefault()" onclick="fmtColor('${esc(t.id)}','#22c55e')" title="Verd">A</button>
+        <button class="tb-btn col" style="color:#f59e0b" onmousedown="event.preventDefault()" onclick="fmtColor('${esc(t.id)}','#f59e0b')" title="Ataronjat">A</button>
+        <button class="tb-btn col" style="color:#4f8ef7" onmousedown="event.preventDefault()" onclick="fmtColor('${esc(t.id)}','#4f8ef7')" title="Blau">A</button>
+        <button class="tb-btn col" style="color:#c084fc" onmousedown="event.preventDefault()" onclick="fmtColor('${esc(t.id)}','#c084fc')" title="Lila">A</button>
+        <button class="tb-btn" onmousedown="event.preventDefault()" onclick="fmtColor('${esc(t.id)}','')" title="Treu color">A↺</button>
+      </div>
+      <div class="rich" id="rich-${esc(t.id)}" contenteditable="true"
+           data-id="${esc(t.id)}" data-ph="Escriu el contingut…"
+           oninput="onRichInput('${esc(t.id)}')"
+           onblur="onRichBlur('${esc(t.id)}')">${t.cos||''}</div>
+      <div class="tema-foot">
+        <button class="tema-finbtn ${done?'reobrir':''}" onclick="toggleFinalitzar('${esc(t.id)}')">
+          ${done?'↺ Reobrir':'✓ Finalitzar'}</button>
+      </div>
+      ` : ''}
+    </div>
+  </div>`;
+}
+
+function renderRespChip(t) {
+  const r = t.responsable && RESP_MAP[t.responsable] ? RESP_MAP[t.responsable] : null;
+  const adm = isAdmin();
+  if (r) {
+    const style = `background:${r.col}22;border-color:${r.col}55;color:${r.col}`;
+    return `<span class="resp-chip${adm?' assignable':''}" style="${style}"
+      ${adm?`onclick="event.stopPropagation();openRespPicker(event,'${esc(t.id)}')"`:''}
+      title="${adm?'Canviar responsable':'Responsable'}">
+      <span class="resp-dot" style="background:${r.col}"></span>${esc(r.nom)}</span>`;
+  }
+  // Sense responsable: només els admins veuen el chip (per poder assignar);
+  // els clients no veuen res, però el tema es mostra igual.
+  if (!adm) return '';
+  return `<span class="resp-chip assignable cap"
+    onclick="event.stopPropagation();openRespPicker(event,'${esc(t.id)}')"
+    title="Assignar responsable">
+    <span class="resp-dot" style="background:var(--txt3)"></span>Assignar</span>`;
+}
+
+// Nom del responsable mostrat dins el cos del tema (visible només en mòbil,
+// on el chip de la capçalera s'amaga per no escurçar el títol).
+function renderRespBody(t) {
+  const r = t.responsable && RESP_MAP[t.responsable] ? RESP_MAP[t.responsable] : null;
+  if (!r) return '';
+  return `<div class="tema-resp-body">
+    <span class="resp-dot" style="background:${r.col}"></span>
+    <span class="tema-resp-body-lbl">Responsable:</span> ${esc(r.nom)}</div>`;
+}
+
+let _respPopEl = null;
+function closeRespPicker() {
+  if (_respPopEl) { _respPopEl.remove(); _respPopEl = null; }
+  document.removeEventListener('click', closeRespPicker, true);
+}
+function openRespPicker(ev, id) {
+  closeRespPicker();
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  const cur = t.responsable || '';
+  const pop = document.createElement('div');
+  pop.className = 'resp-pop';
+  pop.innerHTML = RESP.map(r =>
+    `<div class="resp-pop-item ${cur===r.id?'sel':''}" onclick="setResp('${esc(id)}','${esc(r.id)}')">
+       <span class="resp-dot" style="background:${r.col}"></span>${esc(r.nom)}</div>`
+  ).join('') +
+    `<div class="resp-pop-item ${!cur?'sel':''}" onclick="setResp('${esc(id)}','')">
+       <span class="resp-dot" style="background:var(--txt3)"></span>Sense responsable</div>`;
+  document.body.appendChild(pop);
+  const rect = ev.currentTarget.getBoundingClientRect();
+  let top = rect.bottom + 6, left = rect.left;
+  if (left + 160 > window.innerWidth) left = window.innerWidth - 168;
+  pop.style.top = (top + window.scrollY) + 'px';
+  pop.style.left = (left + window.scrollX) + 'px';
+  _respPopEl = pop;
+  setTimeout(()=>document.addEventListener('click', closeRespPicker, true), 0);
+}
+function setResp(id, resp) {
+  closeRespPicker();
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  t.responsable = resp || '';
+  persistTasques({silent:true});
+  renderActa();
+}
+
+function toggleTema(id) { _open[id] = !_open[id]; renderActa(); }
+
+function startEditTitol(id) { _editTitol[id] = true; renderActa();
+  setTimeout(()=>{ const e=document.getElementById('titol-'+id); if(e){ e.focus();
+    const r=document.createRange(); r.selectNodeContents(e); const s=getSelection(); s.removeAllRanges(); s.addRange(r);} }, 60); }
+
+function cycleSem(id) {
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  t.estat = SEM_NEXT[t.estat] || 'ambar';
+  persistTasques(); renderActa();
+}
+
+function toggleFinalitzar(id) {
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  t.fet = !t.fet;
+  if (t.fet) _open[id] = false;   // es plega en finalitzar
+  persistTasques({silent:true}); renderActa();
+}
+
+function addTema() {
+  const t = { id:uid('t'), estat:'ambar', titol:'', descripcio:'', cos:'', fet:false,
+    responsable:'',
+    autor: isAdmin() ? 'admin' : 'client',
+    ordre:0, ts:new Date().toISOString() };
+  _tasques.unshift(t);
+  _open[t.id] = true; _editTitol[t.id] = true;
+  renderActa();
+  setTimeout(()=>document.getElementById('titol-'+t.id)?.focus(), 60);
+}
+
+function onTitolBlur(id) {
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  const el = document.getElementById('titol-'+id);
+  const nou = (el?.textContent || '').trim();
+  _editTitol[id] = false;
+  if (nou !== (t.titol||'')) { t.titol = nou; persistTasques({silent:true}); }
+  renderActa();
+}
+
+// ── DESCRIPCIÓ (sota el títol) ──
+function startEditDesc(id) { _editDesc[id] = true; _open[id] = true; renderActa();
+  setTimeout(()=>{ const e=document.getElementById('desc-'+id); if(e){ e.focus();
+    const r=document.createRange(); r.selectNodeContents(e); const s=getSelection(); s.removeAllRanges(); s.addRange(r);} }, 60); }
+
+function onDescBlur(id) {
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  const el = document.getElementById('desc-'+id);
+  const nou = (el?.innerText || '').replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  _editDesc[id] = false;
+  if (nou !== (t.descripcio||'')) { t.descripcio = nou; persistTasques({silent:true}); }
+  renderActa();
+}
+
+// ── COS (quadre d'edició ric, un per tema) ──
+let _autosaveTimers = {};
+function onRichInput(id) {
+  clearTimeout(_autosaveTimers[id]);
+  _autosaveTimers[id] = setTimeout(() => commitRich(id), 2000);  // autosave 2s
+}
+function onRichBlur(id) {
+  clearTimeout(_autosaveTimers[id]);
+  commitRich(id);
+}
+function commitRich(id) {
+  const t = _tasques.find(x=>x.id===id); if (!t) return;
+  const el = document.getElementById('rich-'+id);
+  if (!el) return;
+  const nou = el.innerHTML;
+  if (nou !== (t.cos||'')) { t.cos = nou; persistTasques({silent:true}); }
+}
+
+async function delTema(id) {
+  if (!confirm('Eliminar aquest tema definitivament?')) return;
+  _tasques = _tasques.filter(x=>x.id!==id);
+  delete _open[id];
+  await persistTasques(); renderActa();
+}
+
+// Format: assegura que el focus és al .rich del tema abans d'executar.
+function focusRich(id) {
+  const r = document.getElementById('rich-'+id);
+  if (!r) return null;
+  const sel = window.getSelection();
+  if (!sel.rangeCount || !r.contains(sel.anchorNode)) {
+    r.focus();
+    const range = document.createRange();
+    range.selectNodeContents(r);
+    range.collapse(false);
+    sel.removeAllRanges(); sel.addRange(range);
+  }
+  return r;
+}
+function fmt(id, cmd){ focusRich(id); document.execCommand(cmd,false,null); }
+function fmtColor(id, c){
+  const r = focusRich(id); if (!r) return;
+  const sel = window.getSelection();
+  if (sel.isCollapsed) { toast('Selecciona el text a acolorir'); return; }
+  try { document.execCommand('styleWithCSS', false, true); } catch {}
+  if (c) document.execCommand('foreColor',false,c);
+  else   document.execCommand('removeFormat',false,null);
+  const t = _tasques.find(x=>x.id===id);
+  if (t) commitRich(id);   // desa el canvi de color
+}
+
+// ── Drag & drop (ratolí + tàctil) amb suport multi-selecció ──
+// Si el tema arrossegat forma part de la selecció (i n'hi ha més d'un),
+// es mouen tots junts mantenint el seu ordre relatiu. Si no, moviment simple.
+let _dragGroup = [];   // ids que es mouen en aquest drag
+
+function dragGroupFor(id) {
+  return (_selected.has(id) && _selected.size > 1)
+    ? _tasques.filter(t => _selected.has(t.id)).map(t => t.id)   // ordre actual de _tasques
+    : [id];
+}
+
+function setupDrag() {
+  document.querySelectorAll('.tema-drag').forEach(handle => {
+    const id = handle.dataset.drag;
+    const card = document.getElementById('tema-'+id);
+    if (!card) return;
+
+    // Ratolí (HTML5 DnD)
+    handle.draggable = true;
+    handle.addEventListener('dragstart', e => {
+      _dragId = id;
+      _dragGroup = dragGroupFor(id);
+      _dragGroup.forEach(gid => document.getElementById('tema-'+gid)?.classList.add('dragging-group'));
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    handle.addEventListener('dragend', () => {
+      document.querySelectorAll('.tema').forEach(c=>c.classList.remove('dragging-group','drag-over'));
+      _dragId = null; _dragGroup = [];
+    });
+
+    // Tàctil
+    handle.addEventListener('touchstart', e => {
+      _dragId = id;
+      _dragGroup = dragGroupFor(id);
+      _dragGroup.forEach(gid => document.getElementById('tema-'+gid)?.classList.add('dragging-group'));
+    }, {passive:true});
+    handle.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const tch = e.touches[0];
+      const over = document.elementFromPoint(tch.clientX, tch.clientY)?.closest('.tema');
+      document.querySelectorAll('.tema').forEach(c=>c.classList.remove('drag-over'));
+      if (over && !_dragGroup.includes(over.dataset.id)) over.classList.add('drag-over');
+    }, {passive:false});
+    handle.addEventListener('touchend', e => {
+      const tch = e.changedTouches[0];
+      const over = document.elementFromPoint(tch.clientX, tch.clientY)?.closest('.tema');
+      if (over && !_dragGroup.includes(over.dataset.id)) reorderGroup(_dragGroup, over.dataset.id);
+      document.querySelectorAll('.tema').forEach(c=>c.classList.remove('dragging-group','drag-over'));
+      _dragId = null; _dragGroup = [];
+    });
+  });
+
+  document.querySelectorAll('.tema').forEach(card => {
+    card.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (_dragGroup.length && !_dragGroup.includes(card.dataset.id)) card.classList.add('drag-over');
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+    card.addEventListener('drop', e => {
+      e.preventDefault();
+      if (_dragGroup.length && !_dragGroup.includes(card.dataset.id)) reorderGroup(_dragGroup, card.dataset.id);
+      card.classList.remove('drag-over');
+    });
+  });
+}
+
+// Mou un grup d'ids perquè quedin (en bloc) just abans del tema destí (toId).
+function reorderGroup(groupIds, toId) {
+  if (!groupIds || !groupIds.length || groupIds.includes(toId)) return;
+  // Extreu els temes del grup mantenint el seu ordre relatiu actual
+  const moved = _tasques.filter(t => groupIds.includes(t.id));
+  const rest  = _tasques.filter(t => !groupIds.includes(t.id));
+  const toIdx = rest.findIndex(t => t.id === toId);
+  if (toIdx < 0) return;
+  rest.splice(toIdx, 0, ...moved);
+  _tasques = rest;
+  persistTasques(); renderActa();
+}
+
+// Compatibilitat: moviment simple d'un sol tema
+function reorder(fromId, toId) {
+  reorderGroup([fromId], toId);
+}
+
+// ── Selecció per rectangle (marquee) amb el ratolí ──
+// S'activa en arrossegar sobre qualsevol zona buida (inclosos els marges
+// laterals de la pàgina), no sobre una tarja ni un element interactiu.
+// Manté Shift per afegir a la selecció existent.
+let _mqBound = false;
+let _mqPreview = null;
+function setupMarquee() {
+  if (_mqBound) return;          // n'hi ha prou amb lligar-ho un cop
+  const root = document.getElementById('app-screen');
+  if (!root) return;
+  _mqBound = true;
+
+  // Elements considerats "zona buida" on es pot iniciar el rectangle
+  const EMPTY_IDS = new Set(['app-screen','acta-section']);
+  const isEmptyTarget = el =>
+    el && (EMPTY_IDS.has(el.id) || el.classList.contains('portal-body'));
+
+  let box = null, startX = 0, startY = 0, baseSel = null, dragging = false, moved = false;
+
+  root.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    if (!isEmptyTarget(e.target)) return;
+    // Cal que hi hagi temes a la pantalla per seleccionar
+    if (!document.querySelector('#acta-section .tema')) return;
+    e.preventDefault();
+    dragging = true; moved = false;
+    document.body.classList.add('marquee-dragging');
+    document.getElementById('acta-section')?.classList.add('marquee-active');
+    startX = e.clientX; startY = e.clientY;   // coordenades de viewport
+    baseSel = e.shiftKey ? new Set(_selected) : new Set();
+    box = document.createElement('div');
+    box.className = 'marquee';
+    box.style.left = startX + 'px';
+    box.style.top  = startY + 'px';
+    box.style.width = '0px';
+    box.style.height = '0px';
+    document.body.appendChild(box);
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+
+  function onMove(e) {
+    if (!dragging || !box) return;
+    moved = true;
+    const curX = e.clientX, curY = e.clientY;
+    const x = Math.min(startX, curX), y = Math.min(startY, curY);
+    const w = Math.abs(curX - startX), h = Math.abs(curY - startY);
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+
+    // El rectangle ja és en coordenades de viewport (box és position:fixed)
+    const selRect = { left:x, top:y, right:x + w, bottom:y + h };
+    const hit = new Set();
+    document.querySelectorAll('#acta-section .tema').forEach(card => {
+      const cr = card.getBoundingClientRect();
+      const intersect = !(cr.right < selRect.left || cr.left > selRect.right ||
+                          cr.bottom < selRect.top || cr.top > selRect.bottom);
+      card.classList.toggle('marquee-hit', intersect);
+      if (intersect) hit.add(card.dataset.id);
+    });
+    _mqPreview = new Set([...baseSel, ...hit]);
+  }
+
+  function onUp() {
+    if (!dragging) return;
+    dragging = false;
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    document.body.classList.remove('marquee-dragging');
+    document.getElementById('acta-section')?.classList.remove('marquee-active');
+    if (box) { box.remove(); box = null; }
+    if (moved && _mqPreview) {
+      _selected = _mqPreview;
+    } else if (!moved && !baseSel.size) {
+      // Clic simple sobre zona buida (sense Shift) → neteja la selecció
+      _selected.clear();
+    }
+    _mqPreview = null;
+    renderActa();
+  }
+}
+
+async function persistTasques(opts={}) {
+  _tasques.forEach((t,i)=>t.ordre=i);
+  try {
+    const r = await apiFetch('portal_tasques', {
+      method:'PUT',
+      params: isAdmin() ? { client:_clientId } : {},
+      body: { tasques:_tasques },
+    });
+    // Només adoptem la versió sanejada quan NO estem editant en directe,
+    // per no trepitjar el text mentre s'escriu.
+    if (r.tasques && !opts.silent) _tasques = r.tasques;
+    if (!opts.silent) toast('Desat');
+  } catch(e) { toast('Error: '+e.message,'err'); }
+}
+
+// ── FOOTER ──
+// El bloc de suport institucional és fix (HTML). Aquí només es pinten
+// els logos propis de cada client (clients.logos), si en té.
+function renderFooter() {
+  const el = document.getElementById('footer-logos');
+  if (_logos && _logos.length) {
+    el.innerHTML = _logos.map(l =>
+      `<img class="portal-footer-logo" src="${esc(l.url)}" alt="${esc(l.alt||'')}" title="${esc(l.alt||'')}">`).join('');
+    el.style.display = 'flex';
+  } else {
+    el.innerHTML = '';
+    el.style.display = 'none';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

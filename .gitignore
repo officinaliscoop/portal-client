@@ -1,0 +1,13 @@
+# Configuració amb credencials: no es puja mai
+config/config.php
+
+# Còpies de bases de dades i logs
+*.sql.gz
+*.dump
+*.log
+error_log
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

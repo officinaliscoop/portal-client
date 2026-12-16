@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1117">
+<title>Portal client · Equip</title>
+<style>
+:root {
+  --bg:#0f1117; --surface:#181c27; --surface2:#1e2333; --border:#262c3d; --border2:#20263550;
+  --txt:#e8ecf4; --txt2:#9aa5be; --txt3:#5a6482; --accent:#4f8ef7; --red:#ef4444;
+  --font:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono:ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] {
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef1f8; --border:#d6dbe8; --border2:#dde2ee;
+  --txt:#1a2030; --txt2:#4a5468; --txt3:#8a93a8; --accent:#2563eb; --red:#dc2626;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { min-height:100%; background:var(--bg); color:var(--txt); font-family:var(--font); font-size:14px; }
+.wrap { max-width:560px; margin:0 auto; padding:48px 18px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px 26px; }
+h1 { font-size:17px; font-weight:600; margin-bottom:4px; }
+.sub { font-size:12px; color:var(--txt3); margin-bottom:22px; }
+label { display:block; font-size:11px; color:var(--txt3); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+input { width:100%; background:var(--bg); border:1px solid var(--border2); border-radius:8px; padding:10px 12px;
+  font-size:14px; color:var(--txt); font-family:inherit; margin-bottom:14px; }
+input:focus { outline:none; border-color:var(--accent); }
+.btn { width:100%; padding:11px; background:var(--accent); border:none; border-radius:8px; color:#fff;
+  font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+.btn:disabled { opacity:.6; }
+.err { font-size:12px; color:var(--red); text-align:center; min-height:18px; margin-top:10px; }
+.top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.ghost { background:transparent; border:1px solid var(--border); border-radius:6px; color:var(--txt3);
+  font-size:11px; padding:5px 10px; cursor:pointer; font-family:inherit; }
+.ghost:hover { color:var(--txt); border-color:var(--txt3); }
+.cerca { margin-bottom:12px; }
+.llista { display:flex; flex-direction:column; gap:6px; }
+.cli { display:flex; align-items:center; gap:10px; padding:11px 14px; border:1px solid var(--border);
+  border-radius:10px; text-decoration:none; color:var(--txt); background:var(--bg); }
+.cli:hover { border-color:var(--accent); background:var(--surface2); }
+.cli-nom { flex:1; font-weight:500; }
+.cli-mun { font-size:11px; color:var(--txt3); }
+.cli-id { font-family:var(--mono); font-size:10.5px; color:var(--txt3); }
+.buit { text-align:center; color:var(--txt3); font-size:12px; padding:18px; font-style:italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Entrada de l'equip -->
+  <div class="card" id="login" style="display:none">
+    <h1>Portal client · Equip</h1>
+    <div class="sub">Accés per gestionar els portals dels clients.</div>
+    <label for="u">Usuari</label>
+    <input id="u" autocomplete="username">
+    <label for="p">Contrasenya</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <button class="btn" id="b" onclick="entrar()">Entrar</button>
+    <div class="err" id="e"></div>
+  </div>
+
+  <!-- Llista de clients -->
+  <div class="card" id="clients" style="display:none">
+    <div class="top">
+      <div><h1>Clients</h1><div class="sub" id="qui" style="margin:0"></div></div>
+      <button class="ghost" onclick="sortir()">Tancar sessió</button>
+    </div>
+    <input class="cerca" id="q" type="search" placeholder="Cerca client…" oninput="pinta()">
+    <div class="llista" id="llista"></div>
+  </div>
+
+</div>
+<script>
+const API = 'api/index.php';
+let _clients = [];
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+(function(){ try { if (localStorage.getItem('portal_theme') === 'light')
+  document.documentElement.setAttribute('data-theme','light'); } catch {} })();
+
+async function api(route, opts = {}) {
+  const url = new URL(API, window.location.href);
+  url.searchParams.set('r', route);
+  const res = await fetch(url, {
+    method: opts.method || 'GET',
+    credentials: 'include',
+    headers: opts.body ? { 'Content-Type':'application/json' } : {},
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Error de xarxa');
+  return data;
+}
+
+async function init() {
+  try {
+    const me = await api('admin_me');
+    if (me.ok) return mostraClients(me.user);
+  } catch {}
+  document.getElementById('login').style.display = 'block';
+  document.getElementById('u').focus();
+}
+
+async function entrar() {
+  const b = document.getElementById('b'), e = document.getElementById('e');
+  const user = document.getElementById('u').value.trim(), pass = document.getElementById('p').value;
+  e.textContent = '';
+  if (!user || !pass) { e.textContent = 'Omple els dos camps.'; return; }
+  b.disabled = true;
+  try {
+    const r = await api('admin_login', { method:'POST', body:{ user, pass } });
+    document.getElementById('login').style.display = 'none';
+    mostraClients(r.user);
+  } catch (err) { e.textContent = err.message; }
+  finally { b.disabled = false; }
+}
+
+async function sortir() {
+  try { await api('admin_logout', { method:'POST' }); } catch {}
+  location.reload();
+}
+
+async function mostraClients(user) {
+  document.getElementById('clients').style.display = 'block';
+  document.getElementById('qui').textContent = `Sessió: ${user.nom}`;
+  try { _clients = await api('admin_clients'); } catch (err) { _clients = []; }
+  pinta();
+}
+
+function pinta() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const l = _clients.filter(c => !q || `${c.id} ${c.nom} ${c.municipi||''}`.toLowerCase().includes(q));
+  document.getElementById('llista').innerHTML = l.length ? l.map(c =>
+    `<a class="cli" href="portal.html?client=${encodeURIComponent(c.id)}">
+       <span class="cli-nom">${esc(c.nom)}<br><span class="cli-mun">${esc(c.municipi||'')}</span></span>
+       <span class="cli-id">${esc(c.id)}</span></a>`).join('')
+    : '<div class="buit">Cap client.</div>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login').style.display !== 'none') entrar();
+});
+init();
+</script>
+</body>
+</html>
